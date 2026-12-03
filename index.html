@@ -381,7 +381,7 @@ function useLink(){
 }
 async function api(params){
   const q=new URLSearchParams(params);q.set('code',getCode());
-  const r=await fetch(SCRIPT_URL+'?'+q.toString());
+  const r=await fetch(SCRIPT_URL+'?'+q.toString(),params.action==='DATA'||params.action==='HISTO'?undefined:{keepalive:true});
   const j=await r.json();
   if(j.auth===false){setCode('');showLogin('Session expirée, reconnecte-toi.');throw new Error('auth');}
   return j;
@@ -483,12 +483,18 @@ async function clearBadge(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')clearBadge();});
 window.addEventListener('focus',clearBadge);
-async function refreshNow(){try{const[o,c]=await Promise.all([loadOrders(),loadConfig()]);orders=o;cfg=c;ss('');if(!editing())render();}catch(e){}}
+async function refreshNow(){try{const[o,c]=await Promise.all([loadOrders(),loadConfig()]);if(_pend)return;orders=o;cfg=c;ss('');if(!editing())render();}catch(e){}}
 function parseCSV(txt){const rows=[];for(const line of txt.split('\n')){if(!line.trim())continue;const cells=[];let c='',inQ=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(inQ&&line[i+1]==='"'){c+='"';i++;}else inQ=!inQ;}else if(ch===','&&!inQ){cells.push(c.trim());c='';}else c+=ch;}cells.push(c.trim());rows.push(cells);}return rows;}
 const C={ID:0,DATE:1,QUARTIER:2,CLIENT:3,TEL:4,PAYS:5,VILLE:6,PRODUIT:7,QTE:8,PRIX:10,FRAIS:12,CLOSEUR:14,LIVREUR:16,DATELIV:18,STATUT:19,MOTIF:20,SOURCE:23};
 async function loadOrders(){const rows=(await fetchData()).commandes;return rows.filter(r=>r[C.CLIENT]?.trim()).map(r=>({id:r[C.ID]||'',date:r[C.DATE]||'',shopify:r[C.SHOPIFY]||'',client:r[C.CLIENT]||'',tel:r[C.TEL]||'',pays:r[C.PAYS]||'',ville:r[C.VILLE]||'',produit:r[C.PRODUIT]||'',qte:parseInt(r[C.QTE])||1,prixL:parseFloat(String(r[C.PRIX]||'0').replace(/[^0-9,.]/g,'').replace(',','.'))||0,fraisL:parseFloat(String(r[C.FRAIS]||'0').replace(/[^0-9,.]/g,'').replace(',','.'))||0,dev:devPays(r[C.PAYS]),closeur:r[C.CLOSEUR]||'',livreur:r[C.LIVREUR]||'',statut:r[C.STATUT]||'En attente',motif:r[C.MOTIF]||'',quartier:r[C.QUARTIER]||'',coursier:r[24]||'',dateLiv:(()=>{const d=(r[C.DATELIV]||'').split('|');return d[0]||'';})(),heureLiv:(()=>{const d=(r[C.DATELIV]||'').split('|');return d[1]||'';})(),noteLiv:(()=>{const d=(r[C.DATELIV]||'').split('|');return d.slice(2).join('|')||'';})(),source:r[C.SOURCE]||'',reports:r[25]||'',maj:r[26]||'',tent:r[27]||'',vu:r[28]||'',informe:r[30]||''})).map(o=>{o.prix=toUSD(o.prixL,o.dev);o.frais=toUSD(o.fraisL,o.dev);return o;});}
 async function loadConfig(){const rows=(await fetchData()).config;const P=[],PV=[],LV=[],CL=[];LVALL.length=0;for(const r of rows){const id=(r[0]||'').trim();if(!id)continue;if(id.startsWith('PRD')&&r[1])P.push({id,nom:r[1].trim(),prixVente:parseFloat(String(r[4]||'0').replace(',','.'))||0,besoin:String(r[8]||'').trim(),offres:lireOffres(r[9])});if(id.startsWith('PV')&&r[1]&&r[2]){const a=(r[4]||'O').trim();if(a==='O'||a==='')PV.push({pays:r[1].trim(),ville:r[2].trim()});}if(id.startsWith('LIV')&&r[1]){LVALL.push({id,nom:(r[1]+' '+(r[2]||'')).trim(),tel:String(r[3]||'').trim(),pays:r[4]||''});const a=(r[7]||'O').trim();if(a==='O'||a==='')LV.push({id,nom:(r[1]+' '+(r[2]||'')).trim(),tel:r[3]||'',pays:r[4]||'',ville:r[5]||'',frais:toUSD(parseFloat(String(r[6]||'').replace(',','.'))||0,devPays(r[4]))||3.5});}if(id.startsWith('CLO')&&r[1]){const a=(r[6]||'O').trim();if(a==='O'||a==='')CL.push({id,nom:(r[1]+' '+(r[2]||'')).trim(),tel:r[3]||'',commission:parseFloat(String(r[5]||'3').replace(',','.'))||3});}}const paysUniques=[...new Set(PV.map(p=>p.pays))].filter(Boolean);const villesParPays={};PV.forEach(p=>{if(!villesParPays[p.pays])villesParPays[p.pays]=[];if(!villesParPays[p.pays].includes(p.ville))villesParPays[p.pays].push(p.ville);});STOCK=(await fetchData()).stock||[];return{produits:P,paysUniques,villesParPays,livreurs:LV,closeurs:CL,coursiers:(await fetchData()).coursiers||[],reglements:(await fetchData()).reglements||[]};}
+let _pend=0;
+function _finEnvoi(){_pend=Math.max(0,_pend-1);if(!_pend){clearTimeout(window._rsT);window._rsT=setTimeout(()=>{if(!_pend){_dp=null;refreshNow();}},1500);}}
+// Envoi en arrière-plan : l'écran avance tout de suite ; si le Sheet refuse, on remet comme avant et on prévient.
+function envoyer(payload,annuler){const pr=post(payload);pr.then(ok=>{if(!ok){try{annuler&&annuler();}catch(e){}toast('⚠️ Pas enregistré dans le Sheet — vérifie ta connexion et refais l\'action',7000);}});return pr;}
+function ecrireFond(params,annuler){_pend++;api(params).then(j=>j,()=>null).then(j=>{_finEnvoi();if(!j||!j.ok){try{annuler&&annuler();}catch(e){}toast('⚠️ Pas enregistré'+(j&&j.msg?' : '+j.msg:' — vérifie ta connexion et refais l\'action'),7000);}});}
 async function post(payload){
+  _pend++;
   try {
     // Convertit le payload en paramètres URL pour Apps Script
     const params = new URLSearchParams();
@@ -553,6 +559,7 @@ async function post(payload){
     if(j.ok!==true){toast('⚠️ Non enregistré : '+(j.msg||'erreur'),5000);return false;}
     return true;
   } catch(e) { console.error('Script error:',e); if(e.message!=='auth')toast('⚠️ Non enregistré : connexion impossible',5000); return false; }
+  finally { _finEnvoi(); }
 }
 const STM={'En attente':'s0','Assignée closeur':'s1','En appel':'s2','Confirmée':'s3','Assignée livreur':'s4','En livraison':'s5','Livrée ✓':'s6','Refusée':'s7','Annulée':'s8','À rappeler':'s9'};
 const MA=['Client injoignable (3 tentatives)',"Client a changé d'avis",'Doublon','Mauvais numéro','Prix refusé','Délai trop long','Autre'];
@@ -583,6 +590,7 @@ function applyF(){
   const n=fd(orders).length;toast(filtreActif()?`✓ Filtre appliqué : ${n} commande${n>1?'s':''}`:'Aucune date choisie : toutes les commandes');
 }
 function resetF(){fFrom='';fTo='';render();toast('Filtre effacé');}
+function _avant(id){const o=orders.find(x=>x.id===id)||{};return {statut:o.statut,motif:o.motif};}
 function localUp(id,ch){const o=orders.find(x=>x.id===id);if(o)Object.assign(o,ch);render();}
 // ── Annuler une action faite par erreur ──
 let _undoEl=null;
@@ -656,7 +664,7 @@ function setRole(r){role=r;document.querySelectorAll('.rb').forEach(b=>b.classLi
 function swTab(t){tab=t;render();if(t==='acces')loadAcces();}
 function tabsFor(){return role==='livreur'&&isSoc()?[...TABS.livreur.slice(0,1),{id:'mes_cour',l:'👥 Coursiers'},...TABS.livreur.slice(1)]:TABS[role];}
 function renderNav(){const p=orders.filter(o=>o.statut==='En attente').length;const _tb=tabsFor()||[],_cur=_tb.find(t=>t.id===tab);const _pt=document.getElementById('ptitle');if(_pt)_pt.textContent=_cur?_cur.l:'';document.getElementById('nav').innerHTML='<div class="sbhead"><img src="logo-blanc.png" alt="Bencor Shop"></div>'+_tb.map(t=>`<button class="nb ${tab===t.id?'on':''}" onclick="swTab('${t.id}')">${t.l}${t.id==='commandes'&&p?`<span class="pill">${p}</span>`:''}</button>`).join('');}
-function render(){renderNav();const M={dashboard:rDB,commandes:rCmd,bilan:rBilanA,closeurs_p:rClP,livreurs_p:rLvP,motifs:rMot,params:rPar,acces:rAcces,mes_cmd:rCloV,bilan_clo:rBilanC,histo_clo:rHClo,mes_liv:rLivV,bilan_liv:()=>rSolde()+rBilanL()+(isSoc()?rBilanCour():''),reglements:rReglements,mes_cour:rCoursiers,histo_liv:rHLiv,stock:rStock,stock_liv:rStockLiv};const _m=document.getElementById('main');_m.innerHTML=(M[tab]||rDB)();document.body.dataset.role=role||'';if(layout()!=='m'&&(tab==='dashboard'||!M[tab])){const k=_m.querySelector(':scope > .kg');if(k&&_m.firstElementChild!==k)_m.insertBefore(k,_m.firstElementChild);}}
+function render(){renderNav();const M={dashboard:rDB,commandes:rCmd,bilan:rBilanA,closeurs_p:rClP,livreurs_p:rLvP,motifs:rMot,params:rPar,acces:rAcces,mes_cmd:rCloV,bilan_clo:rBilanC,histo_clo:rHClo,mes_liv:rLivV,bilan_liv:()=>rSolde()+rBilanL()+(isSoc()?rBilanCour():''),reglements:rReglements,mes_cour:rCoursiers,histo_liv:rHLiv,stock:rStock,stock_liv:rStockLiv};const _m=document.getElementById('main');const _pb=pointBloquant();_m.innerHTML=_pb?rPoint(_pb):(M[tab]||rDB)();document.body.dataset.role=role||'';if(layout()!=='m'&&(tab==='dashboard'||!M[tab])){const k=_m.querySelector(':scope > .kg');if(k&&_m.firstElementChild!==k)_m.insertBefore(k,_m.firstElementChild);}}
 function layout(){return matchMedia('(min-width:1024px)').matches?'d':matchMedia('(min-width:768px)').matches?'t':'m';}
 let _lay=layout();addEventListener('resize',()=>{const l=layout();if(l!==_lay){_lay=l;try{if(typeof orders!=='undefined'&&orders.length)render();}catch(e){}}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#mct .mbg'))closeModal();});
@@ -672,7 +680,7 @@ function filtrePicker(){
     <div class="g2" style="margin-bottom:10px"><div class="fr"><label>Du</label><input type="date" id="ff" value="${fFrom}"></div><div class="fr"><label>Au</label><input type="date" id="ft" value="${fTo}"></div></div>
     <div style="display:flex;gap:8px"><button class="btn bp" style="flex:1" onclick="applyF()">📊 Appliquer</button><button class="btn" onclick="resetF()">✕ Tout</button></div></div></div>`;
 }
-function rDB(){const list=fd(orders);const tot=list.length,liv=list.filter(o=>o.statut==='Livrée ✓').length,ref=list.filter(o=>o.statut==='Refusée').length,ann=list.filter(o=>o.statut==='Annulée').length;const ca=list.filter(o=>o.statut==='Livrée ✓').reduce((s,o)=>s+o.prix*o.qte-o.frais,0);const tx=tot>0?Math.round(liv/tot*100):0,ec=list.filter(o=>!['Livrée ✓','Refusée','Annulée'].includes(o.statut)).length;const today=jourZone(TZ_DEFAUT),df=today.slice(0,8)+'01';return `${filtrePicker()}${aInformerAdmin()}${retardAdmin()}${stockBasAdmin()}${bilanAdmin()}${injAdmin(list)}<div class="kg"><div class="kpi" style="border-top-color:var(--ac)"><div class="kl">Commandes</div><div class="kv">${tot}</div><div class="ks">${ec} en cours</div></div><div class="kpi" style="border-top-color:var(--gr)"><div class="kl">CA net</div><div class="kv">${fmt(ca)}</div><div class="ks">${liv} livrées</div></div><div class="kpi" style="border-top-color:var(--gr)"><div class="kl">Taux livraison</div><div class="kv">${tx}%</div><div class="ks">&gt;80% objectif</div></div><div class="kpi" style="border-top-color:var(--re)"><div class="kl">Refus+Annul.</div><div class="kv">${ref+ann}</div><div class="ks">${tot>0?Math.round((ref+ann)/tot*100):0}%</div></div>${(()=>{const n=s=>list.filter(o=>s.includes(o.statut)).length,att=n(['En attente','Assignée closeur','En appel']),cf=n(['Confirmée']),ch=n(ST_CHEZ);return `<div class="kpi dko" style="border-top-color:#3B82F6"><div class="kl">À traiter</div><div class="kv">${att}</div><div class="ks">en attente / en appel</div></div><div class="kpi dko" style="border-top-color:var(--gr)"><div class="kl">Confirmées</div><div class="kv">${cf}</div><div class="ks">à assigner</div></div><div class="kpi dko" style="border-top-color:var(--am)"><div class="kl">Chez livreur</div><div class="kv">${ch}</div><div class="ks">en livraison</div></div>`;})()}
+function rDB(){const list=fd(orders);const tot=list.length,liv=list.filter(o=>o.statut==='Livrée ✓').length,ref=list.filter(o=>o.statut==='Refusée').length,ann=list.filter(o=>o.statut==='Annulée').length;const ca=list.filter(o=>o.statut==='Livrée ✓').reduce((s,o)=>s+o.prix*o.qte-o.frais,0);const tx=tot>0?Math.round(liv/tot*100):0,ec=list.filter(o=>!['Livrée ✓','Refusée','Annulée'].includes(o.statut)).length;const today=jourZone(TZ_DEFAUT),df=today.slice(0,8)+'01';return `${filtrePicker()}${aInformerAdmin()}${retoursAdmin()}${retardAdmin()}${stockBasAdmin()}${bilanAdmin()}${injAdmin(list)}<div class="kg"><div class="kpi" style="border-top-color:var(--ac)"><div class="kl">Commandes</div><div class="kv">${tot}</div><div class="ks">${ec} en cours</div></div><div class="kpi" style="border-top-color:var(--gr)"><div class="kl">CA net</div><div class="kv">${fmt(ca)}</div><div class="ks">${liv} livrées</div></div><div class="kpi" style="border-top-color:var(--gr)"><div class="kl">Taux livraison</div><div class="kv">${tx}%</div><div class="ks">&gt;80% objectif</div></div><div class="kpi" style="border-top-color:var(--re)"><div class="kl">Refus+Annul.</div><div class="kv">${ref+ann}</div><div class="ks">${tot>0?Math.round((ref+ann)/tot*100):0}%</div></div>${(()=>{const n=s=>list.filter(o=>s.includes(o.statut)).length,att=n(['En attente','Assignée closeur','En appel']),cf=n(['Confirmée']),ch=n(ST_CHEZ);return `<div class="kpi dko" style="border-top-color:#3B82F6"><div class="kl">À traiter</div><div class="kv">${att}</div><div class="ks">en attente / en appel</div></div><div class="kpi dko" style="border-top-color:var(--gr)"><div class="kl">Confirmées</div><div class="kv">${cf}</div><div class="ks">à assigner</div></div><div class="kpi dko" style="border-top-color:var(--am)"><div class="kl">Chez livreur</div><div class="kv">${ch}</div><div class="ks">en livraison</div></div>`;})()}
   ${(()=>{const rc=list.filter(o=>o.statut==='À rappeler').length;return `<div class="kpi" style="border-top-color:#FF3333;grid-column:span 2"><div class="kl">🔴 À rappeler</div><div class="kv" style="color:#FF3333">${rc}</div><div class="ks">${rc>0?'Action requise !':'✓ Aucun rappel en attente'}</div></div>`;})()}</div><div class="card"><div class="ch">🔴 Actions requises <span style="background:var(--re2);color:#FF8FAA;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700">${list.filter(o=>['En attente','Confirmée'].includes(o.statut)).length}</span></div>${list.filter(o=>['En attente','Confirmée'].includes(o.statut)).length===0?'<div class="empty">✓ Aucune action requise</div>':`<div class="tw"><table><tr><th>ID</th><th>Client</th><th>Ville</th><th>Montant</th><th>Statut</th><th></th></tr>${list.filter(o=>['En attente','Confirmée'].includes(o.statut)).map(o=>`<tr><td style="font-size:10px;color:#555">${esc(o.id)}</td><td><strong>${esc(o.client)}</strong></td><td>${esc(o.ville)}</td><td><strong>${fmt(o.prix*o.qte)}</strong></td><td>${badge(o.statut)}</td><td><button class="btn bsm bp" onclick="openAsgn('${esc(o.id)}')">Assigner</button></td></tr>`).join('')}</table></div>`}</div><div class="card"><div class="ch">📊 Par statut</div><div class="cb" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${Object.keys(STM).map(s=>{const n=list.filter(o=>o.statut===s).length;if(!n)return '';const p=tot>0?Math.round(n/tot*100):0;return `<div style="padding:10px;background:var(--bg3);border-radius:var(--rs)">${badge(s)}<div style="font-size:20px;font-weight:800;margin-top:4px">${n}</div><div style="font-size:10px;color:#555">${p}%</div></div>`;}).join('')}</div></div>
 ${(()=>{
   const rappel=list.filter(o=>o.statut==='À rappeler');
@@ -753,15 +761,15 @@ function openVersement(nom){
 async function saveVersement(nom,dv){
   const v=parseFloat(document.getElementById('vMont').value),note=document.getElementById('vNote').value.trim();
   if(!(v>0)){toast('Entre un montant');return;}
-  const j=await api({action:'REGLEMENT_ADD',livreur:nom,montant:String(v),devise:dv,note}).catch(()=>null);
-  if(!j?.ok){toast('⚠️ '+(j?.msg||'Impossible'),4500);return;}
-  closeModal();toast('✓ Versement enregistré');_dp=null;await refreshNow();
+  const tmp={id:'tmp'+Date.now(),date:jourZone(TZ_DEFAUT),livreur:nom,montant:v,note,devise:dv};
+  (cfg.reglements=cfg.reglements||[]).push(tmp);closeModal();render();toast('✓ Versement enregistré');
+  ecrireFond({action:'REGLEMENT_ADD',livreur:nom,montant:String(v),devise:dv,note},()=>{cfg.reglements=cfg.reglements.filter(r=>r!==tmp);render();});
 }
 async function delVersement(id){
+  if(String(id).startsWith('tmp')){toast('⏳ Enregistrement en cours, réessaie dans quelques secondes');return;}
   if(!confirm('Supprimer ce versement ?'))return;
-  const j=await api({action:'REGLEMENT_DEL',id}).catch(()=>null);
-  if(!j?.ok){toast('⚠️ '+(j?.msg||'Impossible'));return;}
-  toast('Versement supprimé');_dp=null;await refreshNow();
+  const av=(cfg.reglements||[]).slice();cfg.reglements=av.filter(r=>r.id!==id);render();toast('Versement supprimé');
+  ecrireFond({action:'REGLEMENT_DEL',id},()=>{cfg.reglements=av;render();});
 }
 
 // ═══════════ SOCIÉTÉ DE LIVRAISON : coursiers ═══════════
@@ -772,8 +780,8 @@ function coursierPick(o){
 async function setCoursier(id,nom){
   const o=orders.find(x=>x.id===id);const avant=o?.coursier||'';
   if(o)o.coursier=nom;
-  const ok=await post({action:'SET_COURSIER',cmdId:id,coursier:nom});
-  if(ok)toast(nom?'✓ '+nom+' assigné':'Coursier retiré');else{if(o)o.coursier=avant;render();}
+  toast(nom?'✓ '+nom+' assigné':'Coursier retiré');
+  envoyer({action:'SET_COURSIER',cmdId:id,coursier:nom},()=>{if(o)o.coursier=avant;render();});
 }
 function statsCour(nom){
   const l=orders.filter(o=>o.livreur===UNOM&&o.coursier===nom);
@@ -795,15 +803,13 @@ function rBilanCour(){
 async function addCoursier(){
   const nom=document.getElementById('newCour').value.trim();
   if(nom.length<2){toast('Entre le nom du coursier');return;}
-  const j=await api({action:'COURSIER_ADD',nom}).catch(()=>null);
-  if(!j?.ok){toast('⚠️ '+(j?.msg||'Impossible'));return;}
-  toast('✓ Coursier ajouté');_dp=null;await refreshNow();
+  (cfg.coursiers=cfg.coursiers||[]).push({societe:UNOM,nom});render();toast('✓ Coursier ajouté');
+  ecrireFond({action:'COURSIER_ADD',nom},()=>{cfg.coursiers=cfg.coursiers.filter(c=>c.nom!==nom);render();});
 }
 async function delCoursier(nom){
   if(!confirm('Retirer '+nom+' ? Ses livraisons passées gardent son nom.'))return;
-  const j=await api({action:'COURSIER_DEL',nom}).catch(()=>null);
-  if(!j?.ok){toast('⚠️ '+(j?.msg||'Impossible'));return;}
-  toast('Coursier retiré');_dp=null;await refreshNow();
+  const av=(cfg.coursiers||[]).slice();cfg.coursiers=av.filter(c=>c.nom!==nom);render();toast('Coursier retiré');
+  ecrireFond({action:'COURSIER_DEL',nom},()=>{cfg.coursiers=av;render();});
 }
 
 // ═══════════ ONGLET ACCÈS (admin) ═══════════
@@ -817,9 +823,15 @@ const ROLE_L={admin:'👑 Admin',closeur:'📞 Closeur',livreur:'🚚 Livreur'};
 const acLink=a=>location.origin+location.pathname+'?k='+encodeURIComponent(a.code);
 const acById=id=>(AC?.acces||[]).find(x=>x.id===id);
 async function acDo(params,okMsg){
+  // affichage immédiat pour les changements simples, puis rechargement de la liste
+  const a=params.id&&acById(params.id);let opt=false;
+  if(a&&params.action==='ACCES_UPDATE'&&params.actif!==undefined&&Object.keys(params).length===3){a.actif=params.actif==='O';opt=true;}
+  else if(a&&params.action==='ACCES_UPDATE'&&params.type!==undefined&&Object.keys(params).length===3){a.type=params.type;opt=true;}
+  else if(a&&params.action==='ACCES_DELETE'){AC.acces=AC.acces.filter(x=>x!==a);opt=true;}
+  if(opt){if(okMsg)toast(okMsg);render();}
   const j=await api(params).catch(()=>null);
-  if(!j||!j.ok){toast('⚠️ '+(j?.msg||'Action impossible'),4500);return false;}
-  if(okMsg)toast(okMsg);await loadAcces();return true;
+  if(!j||!j.ok){toast('⚠️ '+(j?.msg||'Action impossible'),5000);await loadAcces();return false;}
+  if(okMsg&&!opt)toast(okMsg);await loadAcces();return true;
 }
 function rAcces(){
   if(ACerr)return `<div class="card"><div class="cb"><div class="empty">⚠️ ${esc(ACerr)}<br><br><button class="btn bp" onclick="loadAcces()">Réessayer</button></div></div></div>`;
@@ -1150,8 +1162,66 @@ function bilanAdmin(){
   <tr style="border-top:2px solid var(--b2)"><td style="padding:7px 4px;font-weight:900">Total<div style="font-size:11px;color:var(--gr)">${fmt(tot.montant)}</div></td><td ${td}><b style="color:var(--gr)">${tot.L}</b></td><td ${td}>${tot.R+tot.N}</td><td ${td}>${tot.D}</td><td ${td}>${tot.enCours}</td><td ${td}>${tot.aVerif||'✓'}</td></tr></table>
   <div style="font-size:11px;color:#888;margin-top:8px">✅ livrées · ❌ refusées/annulées · 📅 reportées · 🚚 prévues aujourd'hui encore en route · 🔎 résultats pas encore vus par la closeuse</div></div></div>`;
 }
+// ═══════════ RETOURS DES LIVREURS ═══════════
+const SANS_RETOUR_H=24;
+function jourLivISO(o){const p=pDate(o.dateLiv,tzCmd(o));return p&&p.y!=null?p.y+'-'+pad2(p.mo)+'-'+pad2(p.j):'';}
+// A — livraison d'un jour passé, toujours sans résultat : le livreur doit faire le point
+function aFaireLePoint(o){if(!ST_CHEZ.includes(o.statut)||!o.livreur)return false;const d=jourLivISO(o);return !!d&&d<jourZone(tzCmd(o));}
+function pointBloquant(){if(UROLE!=='livreur'||role!=='livreur')return null;const moi=moiLiv();const l=orders.filter(o=>o.livreur===moi&&aFaireLePoint(o));return l.length?l.sort((a,b)=>jourLivISO(a)<jourLivISO(b)?-1:1):null;}
+function rPoint(l){
+  return `<div class="rban" style="cursor:default;margin-bottom:14px"><div style="font-size:17px;font-weight:900">📋 Fais le point sur tes livraisons</div>
+    <div style="font-size:13px;margin-top:6px;line-height:1.55">${l.length===1?'Une livraison prévue avant aujourd\'hui n\'a pas de résultat.':l.length+' livraisons prévues avant aujourd\'hui n\'ont pas de résultat.'}<br>Dis ce qui s'est passé pour chacune : tu retrouves le reste de l'app juste après.</div></div>`+
+  l.map(o=>{const id=esc(o.id);return `<div class="cc">
+    <div class="ct2"><div><div class="ci">${id}</div><div style="font-size:11px;color:#FF8FAA;font-weight:700;margin-top:2px">📅 Prévue le ${esc(fdate(jourLivISO(o)))}${o.heureLiv?' à '+esc(o.heureLiv):''}</div></div>${badge(o.statut)}</div>
+    <div style="font-size:14px;margin-bottom:4px">👤 <strong>${esc(o.client)}</strong>${o.tel?` · <a href="tel:${esc(o.tel)}" style="color:var(--ac);text-decoration:none">📞 ${esc(o.tel)}</a>`:''}</div>
+    <div style="font-size:12px;color:#888;margin-bottom:8px">📦 ${esc(o.produit)} ×${o.qte} · 📍 ${esc(o.quartier||o.ville)} · 💰 <b style="color:var(--t)">${fmt(o.prix*o.qte)}</b></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+      <button class="btn bs" style="padding:12px 4px;font-size:13px" onclick="openConfirmLiv('${id}')">✅ Livrée</button>
+      <button class="btn bd" style="padding:12px 4px;font-size:13px" onclick="openRefusLiv('${id}')">❌ Refusée</button>
+      <button class="btn" style="padding:12px 4px;font-size:13px;background:var(--am2);color:var(--am);border-color:rgba(255,181,71,.3)" onclick="openReport('${id}')">📅 Reportée</button>
+    </div></div>`;}).join('');
+}
+// C — sans résultat 24 h après l'heure prévue
+function sansRetour(o){const r=retard(o);return !!(r&&r.type==='liv'&&r.h>=SANS_RETOUR_H);}
+function grouperRetours(l){const g={};l.forEach(o=>{const k=o.livreur||'—';(g[k]=g[k]||[]).push(o);});return Object.entries(g).map(([nom,l])=>({nom,l:l.sort((a,b)=>retard(b).h-retard(a).h),h:Math.max(...l.map(o=>retard(o).h))})).sort((a,b)=>b.l.length-a.l.length||b.h-a.h);}
+window._srO=window._srO||{};
+function retoursAdmin(){
+  const g=grouperRetours(orders.filter(sansRetour));if(!g.length)return '';
+  const tot=g.reduce((t,x)=>t+x.l.length,0),ouvert=window._srO.__all;
+  const ligne=x=>{const k=esc(x.nom),op=window._srO[x.nom];return `<div style="border-top:1px solid var(--b);padding:10px 0">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <div style="flex:1;min-width:140px;cursor:pointer" data-n="${k}" onclick="window._srO[this.dataset.n]=!window._srO[this.dataset.n];render()"><b>🚚 ${k}</b> <span style="background:rgba(255,181,71,.18);color:var(--am);border-radius:10px;padding:1px 8px;font-size:11px;font-weight:800">${x.l.length}</span><div style="font-size:11px;color:#888;margin-top:2px">la plus ancienne : ${esc(depuisR(x.h))} sans retour · ${op?'▴ replier':'▾ voir le détail'}</div></div>
+      ${x.nom==='—'?'':`<button class="btn bsm" data-n="${k}" onclick="rappelWA(this.dataset.n,'livreur')" title="Relancer par WhatsApp">💬</button><button class="btn bsm" data-n="${k}" onclick="rappelPush(this.dataset.n,'livreur')" title="Relancer par notification">🔔</button>`}
+    </div>
+    ${op?`<div style="margin-top:8px">${x.l.map(o=>{const id=esc(o.id);return `<div style="background:var(--bg3);border-radius:var(--rs);padding:9px 10px;margin-bottom:6px">
+      <div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span><b>${esc(o.client)}</b> <span style="color:#666;font-size:11px">${id}</span></span><b>${fmt(o.prix*o.qte)}</b></div>
+      <div style="font-size:11px;color:#888;margin:2px 0 7px">📦 ${esc(o.produit)} ×${o.qte} · prévue le ${esc(fdate(jourLivISO(o)))}${o.heureLiv?' '+esc(o.heureLiv):''} · ${o.closeur?'📞 '+esc(o.closeur):''}</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn bsm bs" onclick="openConfirmLiv('${id}')">✅ Livrée</button><button class="btn bsm bd" onclick="openRefusLiv('${id}')">❌ Refusée</button><button class="btn bsm" onclick="openReport('${id}')">📅 Reportée</button><button class="btn bsm" onclick="relancerLiv('${id}')">💬 Livreur</button></div></div>`;}).join('')}
+      ${x.nom==='—'?'':`<button class="btn bs" style="width:100%;margin-top:2px" data-n="${k}" onclick="toutLivre(this.dataset.n)">✅ Tout marquer livré (${x.l.length}) — après appel au livreur</button>`}</div>`:''}
+  </div>`;};
+  return `<div class="card" style="margin-bottom:12px;border-color:rgba(255,181,71,.35)"><div class="ch" style="cursor:pointer" onclick="window._srO.__all=!window._srO.__all;render()">⏳ En attente du retour livreur <span style="background:rgba(255,181,71,.18);color:var(--am);border-radius:10px;padding:1px 8px;font-size:11px">${tot}</span><span style="margin-left:auto;font-size:11px;color:#888;font-weight:600">${ouvert?'▴ replier':'▾ ouvrir'}</span></div>
+    ${ouvert?`<div style="padding:0 14px 8px"><div style="font-size:11.5px;color:#888;padding:4px 0 8px;line-height:1.5">Livraisons sans résultat plus de 24 h après l'heure prévue. Le livreur est relancé automatiquement ; après l'avoir appelé, tu peux mettre à jour à sa place.</div>${g.map(ligne).join('')}</div>`:`<div style="padding:0 14px 12px;font-size:12.5px;color:#aaa">${g.map(x=>esc(x.nom)+' : <b>'+x.l.length+'</b>').join(' · ')}</div>`}</div>`;
+}
+async function toutLivre(nom){
+  const l=orders.filter(o=>o.livreur===nom&&sansRetour(o));if(!l.length)return;
+  if(!confirm(`Marquer ${l.length} livraison${l.length>1?'s':''} de ${nom} comme livrée${l.length>1?'s':''} ?\n\nQuantité commandée, COD collecté. Fais-le seulement après avoir appelé le livreur.`))return;
+  const lv=trouverLivreur(nom),P=[];
+  l.forEach(o=>{const av={statut:o.statut,fraisL:o.fraisL,frais:o.frais,motif:o.motif};const fr=o.fraisL>0?o.fraisL:Math.round((lv?.frais||0)*rate(o.dev));
+    o.statut='Livrée ✓';o.fraisL=fr;o.frais=toUSD(fr,o.dev);o.motif='Marquée livrée par l\'admin';stockBouge(o.livreur,o.produit,-o.qte);P.push({o,av,fr});});
+  render();toast(`✅ ${l.length} livraison${l.length>1?'s':''} marquée${l.length>1?'s':''} livrée${l.length>1?'s':''}`);
+  let ko=0;for(const {o,av,fr} of P){if(!(await post({action:'CONFIRM_LIVRAISON',cmdId:o.id,statut:'Livrée ✓',frais:String(fr),motif:'Marquée livrée par l\'admin',qteLivree:String(o.qte)}))){Object.assign(o,av);stockBouge(o.livreur,o.produit,o.qte);ko++;}}
+  if(ko){render();toast(`⚠️ ${ko} livraison${ko>1?'s':''} pas enregistrée${ko>1?'s':''} — vérifie ta connexion et refais`,7000);}
+}
+// closeuse : bloc replié dans « Chez le livreur »
+window._srC=window._srC||false;
+function retoursClo(l){
+  if(!l.length)return '';const g=grouperRetours(l);
+  return `<div class="card" style="margin-bottom:10px;border-color:rgba(255,181,71,.35)"><div class="ch" style="cursor:pointer" onclick="window._srC=!window._srC;render()">⏳ En attente du retour livreur <span style="background:rgba(255,181,71,.18);color:var(--am);border-radius:10px;padding:1px 8px;font-size:11px">${l.length}</span><span style="margin-left:auto;font-size:11px;color:#888;font-weight:600">${window._srC?'▴ replier':'▾ voir'}</span></div>
+  <div style="padding:0 14px 12px;font-size:12px;color:#aaa;line-height:1.6">${g.map(x=>`🚚 ${esc(x.nom)} : <b>${x.l.length}</b> <span style="color:#777">(depuis ${esc(depuisR(x.h))})</span>`).join('<br>')}<div style="font-size:11px;color:#777;margin-top:4px">Plus de 24 h sans résultat. Le livreur et l'admin sont relancés automatiquement.</div></div></div>
+  ${window._srC?l.map(cloCard).join(''):''}`;
+}
 function retardAdmin(){
-  const l=orders.map(o=>({o,r:retard(o)})).filter(x=>x.r);if(!l.length)return '';
+  const l=orders.map(o=>({o,r:retard(o)})).filter(x=>x.r&&!(x.r.type==='liv'&&x.r.h>=SANS_RETOUR_H));if(!l.length)return '';
   const liv={},clo={};
   l.forEach(({o,r})=>{if(r.type==='liv'){const k=o.livreur||'—';liv[k]=(liv[k]||0)+1;}else{const k=o.closeur||'(sans closeuse)';clo[k]=(clo[k]||0)+1;}});
   const bt=(r,k,ic,t)=>`<button class="btn bsm" style="flex:none;padding:5px 9px;background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.35)" data-n="${esc(k)}" onclick="${r}(this.dataset.n,'${ic}')">${t}</button>`;
@@ -1228,11 +1298,13 @@ async function saveStockMvt(sens){
   if(!l||!p){toast('Choisis le livreur et le produit');return;}
   if(!(q>=1&&q<=100000)){toast('Indique un nombre de pièces');return;}
   const d=sens==='moins'?-q:q;closeModal();
-  const j=await api({action:'STOCK_MVT',livreur:l,produit:p,qte:String(d),raison:r}).catch(()=>null);
-  if(!j||!j.ok){toast('⚠️ Stock non enregistré'+(j&&j.msg?' : '+j.msg:' — vérifie ta connexion'),5000);return;}
-  const x=STOCK.find(s=>nomCle(s.livreur)+'|'+nomCle(s.produit)===nomCle(l)+'|'+nomCle(p));
-  if(x)x.qte=j.reste;else STOCK.push({livreur:l,produit:p,qte:j.reste});
-  render();toast(`📦 ${l} · ${p} : ${j.reste} pièce${Math.abs(j.reste)>1?'s':''}`,3500);
+  const cle=nomCle(l)+'|'+nomCle(p),trouve=()=>STOCK.find(s=>nomCle(s.livreur)+'|'+nomCle(s.produit)===cle);
+  let x=trouve();if(!x){x={livreur:l,produit:p,qte:0};STOCK.push(x);}x.qte+=d;
+  render();toast(`📦 ${l} · ${p} : ${x.qte} pièce${Math.abs(x.qte)>1?'s':''}`,3500);
+  _pend++;let j=null;try{j=await api({action:'STOCK_MVT',livreur:l,produit:p,qte:String(d),raison:r});}catch(e){}finally{_finEnvoi();}
+  const y=trouve();
+  if(!j||!j.ok){if(y)y.qte-=d;render();toast('⚠️ Stock non enregistré'+(j&&j.msg?' : '+j.msg:' — vérifie ta connexion'),6000);return;}
+  if(y&&y.qte!==j.reste){y.qte=j.reste;render();}
 }
 async function openStockHist(livreur){
   openModal(`<h3>🕐 Mouvements de stock</h3><div class="msub">${esc(livreur||'')}</div><div id="shL" style="max-height:60vh;overflow:auto"><div class="empty">⏳ Chargement…</div></div><div class="mbtns"><button class="btn bp" style="flex:1" onclick="closeModal()">Fermer</button></div>`);
@@ -1275,6 +1347,7 @@ function rappelWA(nom,qui){
 async function rappelPush(nom,qui){
   const l=retardsDe(qui,nom);if(!l.length){toast('Plus aucune commande en retard pour '+nom);return;}
   if(!confirm(`Envoyer une notification à ${nom} ?\n\n« ⚠️ Rappel : ${l.length} ${qui==='livreur'?'livraison'+(l.length>1?'s':''):'commande'+(l.length>1?'s':'')} en retard à mettre à jour dans l'app »`))return;
+  toast('⏳ Envoi du rappel à '+nom+'…',2500);
   const j=await api({action:'RAPPEL',qui,nom,n:String(l.length),ids:l.slice(0,5).map(x=>x.o.id).join(', ')}).catch(()=>null);
   if(!j||!j.ok)toast('⚠️ Rappel non envoyé'+(j&&j.msg?' : '+j.msg:' — vérifie ta connexion'),5000);
   else if(!j.envoyes)toast(`${nom} n'a pas activé les notifications sur son téléphone : utilise plutôt 💬 WhatsApp`,7000);
@@ -1432,9 +1505,9 @@ async function marquerVu(ids){
   const t=new Date().toISOString();
   ids.forEach(id=>{const o=orders.find(x=>x.id===id);if(o){const v=String(o.vu||'').replace(/^'/,'');if(v.startsWith('A|'))o.vu='V|'+v.slice(2)+'|'+t;}});
   render();
-  const j=await api({action:'VU',ids:ids.join(',')}).catch(()=>null);
-  if(!j||!j.ok){toast('⚠️ Non enregistré — vérifie ta connexion',4000);return;}
   toast(ids.length>1?`✓ ${ids.length} commandes archivées dans « Traitées »`:'✓ Archivée dans « Traitées »');
+  _pend++;let j=null;try{j=await api({action:'VU',ids:ids.join(',')});}catch(e){}finally{_finEnvoi();}
+  if(!j||!j.ok)toast('⚠️ Non enregistré — vérifie ta connexion',5000);
 }
 function rVerif(list){
   const l=list.filter(aVerifier).sort((a,b)=>(verifInfo(b).t||0)-(verifInfo(a).t||0));
@@ -1468,7 +1541,7 @@ function rCloV0(){
   const done=mesCmds.filter(o=>ST_FIN.includes(o.statut)&&!aVerifier(o));
   const rappel=mesCmds.filter(o=>o.statut==='À rappeler');
   const tab=window._cloTab||'active';
-  const actV=triRetard(filtreRetard(act,'clo')),chezV=triRetard(filtreRetard(chez,'clo'));
+  const actV=triRetard(filtreRetard(act,'clo')),chezV=triRetard(filtreRetard(chez,'clo')).filter(o=>!sansRetour(o)),chezSR=chez.filter(sansRetour);
   const tb=(k,l,n,col,bg,bd)=>`<button onclick="window._cloTab='${k}';render()" style="flex:1;padding:9px 4px;border-radius:var(--rs);cursor:pointer;font-family:inherit;font-weight:700;font-size:12px;background:${tab===k?bg:'var(--bg3)'};color:${tab===k?col:'#555'};border:1px solid ${tab===k?bd:'var(--b2)'}">${l}${(k==='active'?act:k==='chez'?chez:[]).some(o=>retard(o))?' ⚠️':''} <span style="background:${k==='active'?'var(--re)':k==='chez'?'#3B82F6':k==='verif'?'#A855F7':'var(--gr)'};color:#fff;border-radius:20px;padding:1px 6px;font-size:10px;margin-left:2px">${n}</span></button>`;
   return `
   <div style="background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);padding:14px;margin-bottom:12px;display:flex;gap:12px;align-items:center">
@@ -1514,6 +1587,7 @@ function rCloV0(){
     ${actV.map(cloCard).join('')}
   `:tab==='chez'?`
     ${chez.length===0?'<div class="empty">Aucune commande chez un livreur</div>':''}
+    ${retoursClo(chezSR)}
     ${chezV.map(cloCard).join('')}
   `:tab==='verif'?rVerif(mesCmds):`
     ${rTraitees(done,o=>`<div class="cc">
@@ -1618,12 +1692,15 @@ async function saveAsgn(id){
   const cl=document.getElementById('mcl')?.value;
   const lv=document.getElementById('mlv')?.value;
   const st=document.getElementById('mst')?.value;
-  const o=orders.find(x=>x.id===id);
-  if(cl&&cl!==o.closeur)await asgClo(id,cl);
-  if(lv&&lv!==o.livreur)await asgLiv(id,lv);
-  if(st&&st!==o.statut)await updSt(id,st,'');
+  const o=orders.find(x=>x.id===id);if(!o)return;
+  const av={closeur:o.closeur,livreur:o.livreur,statut:o.statut};
+  const P=[];
+  if(cl&&cl!==o.closeur){localUp(id,{closeur:cl,statut:'Assignée closeur'});P.push({action:'ASSIGN_CLOSEUR',cmdId:id,closeurNom:cl});}
+  if(lv&&lv!==o.livreur){localUp(id,{livreur:lv,statut:'Assignée livreur'});P.push({action:'ASSIGN_LIVREUR',cmdId:id,livreurNom:lv});}
+  if(st&&st!==av.statut){localUp(id,{statut:st});P.push({action:'UPDATE_STATUT',cmdId:id,statut:st,motif:''});}
   closeModal();
   toast('✓ Mis à jour');
+  (async()=>{for(const x of P){if(!(await post(x))){localUp(id,av);toast('⚠️ Modification pas enregistrée dans le Sheet — refais-la',7000);return;}}})();
   // Retour auto selon le rôle
   if(role==='closeur') swTab('mes_cmd');
   else if(role==='livreur') swTab('mes_liv');
@@ -1665,6 +1742,7 @@ async function doAsgLiv(id){
   const note=document.getElementById('noteliv')?.value||'';
   const qtier=document.getElementById('quartier')?.value||'';
   const o=orders.find(x=>x.id===id);
+  const av=o?{livreur:o.livreur,statut:o.statut,dateLiv:o.dateLiv,heureLiv:o.heureLiv,noteLiv:o.noteLiv,quartier:o.quartier,ville:o.ville,informe:o.informe}:null;
   if(o){
     window._lastAsg={id,prev:{livreur:o.livreur,statut:o.statut,dateLiv:o.dateLiv,heureLiv:o.heureLiv,noteLiv:o.noteLiv}};
     o.livreur=lv;
@@ -1673,9 +1751,10 @@ async function doAsgLiv(id){
     o.heureLiv=hliv;
     o.noteLiv=note;
     o.quartier=qtier;
-    if(qtier) o.ville=o.ville+(qtier?' — '+qtier:'');
   }
-  await post({action:'ASSIGN_LIVREUR',cmdId:id,livreurNom:lv,dateLiv:dliv,heureLiv:hliv,noteLiv:note,quartier:qtier});
+  const pr=envoyer({action:'ASSIGN_LIVREUR',cmdId:id,livreurNom:lv,dateLiv:dliv,heureLiv:hliv,noteLiv:note,quartier:qtier},
+    ()=>{if(o&&av)Object.assign(o,av);if(window._lastAsg&&window._lastAsg.id===id)window._lastAsg=null;if(window._apId===id)closeModal();render();});
+  if(window._lastAsg&&window._lastAsg.id===id)window._lastAsg.p=pr;
   closeModal();
   render();
   afterPlan(id,'Livraison planifiée',true);
@@ -1748,7 +1827,7 @@ function marquerInforme(id){
 }
 // Dashboard admin : commandes envoyées au livreur dont le client n'est pas encore prévenu
 function aInformerAdmin(){
-  const l=orders.filter(o=>ST_CHEZ.includes(o.statut)&&o.livreur&&!o.informe).sort((a,b)=>String(a.dateLiv||'9').localeCompare(String(b.dateLiv||'9'))||String(a.heureLiv).localeCompare(String(b.heureLiv)));
+  const l=orders.filter(o=>ST_CHEZ.includes(o.statut)&&o.livreur&&!o.informe&&!aFaireLePoint(o)).sort((a,b)=>String(a.dateLiv||'9').localeCompare(String(b.dateLiv||'9'))||String(a.heureLiv).localeCompare(String(b.heureLiv)));
   if(!l.length)return '';
   return `<div class="card" style="margin-bottom:12px;border:2px solid #25D366"><div class="ch">📲 Clients à informer <span style="background:rgba(37,211,102,.18);color:#25D366;border-radius:10px;padding:1px 8px;font-size:11px">${l.length}</span></div>
     <div style="padding:2px 14px 10px;max-height:420px;overflow:auto">
@@ -1903,6 +1982,7 @@ function smsNoReply(id){
 async function undoAsg(){
   const a=window._lastAsg;if(!a)return;window._lastAsg=null;
   closeModal();
+  if(a.p&&!(await a.p))return;
   const o=orders.find(x=>x.id===a.id);if(!o)return;
   const cur={livreur:o.livreur,statut:o.statut,dateLiv:o.dateLiv,heureLiv:o.heureLiv,noteLiv:o.noteLiv};
   localUp(a.id,a.prev);
@@ -1912,7 +1992,7 @@ async function undoAsg(){
   if(ok)toast('↩ Assignation annulée');else{localUp(a.id,cur);toast('⚠️ Annulation impossible',4000);}
 }
 function afterPlan(id,titre,canUndo){
-  const o=orders.find(x=>x.id===id);if(!o)return;
+  const o=orders.find(x=>x.id===id);if(!o)return;window._apId=id;
   openModal(`<h3>✅ ${esc(titre)}</h3>
     <p class="msub">${esc(o.client)} → <strong style="color:var(--t)">${esc(o.livreur)}</strong>${o.dateLiv?' · '+esc(o.dateLiv)+(o.heureLiv?' à '+esc(o.heureLiv):''):''}</p>
     <p style="font-size:12px;color:#888;line-height:1.7;margin-bottom:14px">Envoie les informations par WhatsApp, utile si le livreur n'a pas pu se connecter à l'application.</p>
@@ -2050,7 +2130,7 @@ async function openHisto(id){
 function openTL(id){openHisto(id);}
 function openTLOld(id){const o=orders.find(x=>x.id===id);const steps=[{c:'#FF5A3C',t:'Commande créée',d:o.date},o.closeur&&{c:'#FFB547',t:'Closeur assigné',d:o.closeur},['Confirmée','Assignée livreur','En livraison','Livrée ✓'].includes(o.statut)&&{c:'#00C896',t:'Confirmée'},o.livreur&&{c:'#FB923C',t:'Livreur assigné',d:o.livreur},['En livraison','Livrée ✓'].includes(o.statut)&&{c:'#FFB547',t:'En livraison'},o.statut==='Livrée ✓'&&{c:'#00C896',t:'✓ Livrée — COD collecté'},o.motif&&{c:'#FF5C7A',t:o.statut,d:o.motif}].filter(Boolean);openModal(`<h3>🕐 Suivi — ${esc(id)}</h3><p class="msub">${esc(o.client)} · ${esc(o.produit)} · <strong>${fmt(o.prix*o.qte)}</strong></p>${steps.map(s=>`<div style="display:flex;gap:12px;margin-bottom:14px"><div style="width:10px;height:10px;border-radius:50%;background:${s.c};flex-shrink:0;margin-top:4px"></div><div style="font-size:12px;color:#666"><strong style="color:var(--t)">${esc(s.t)}</strong>${s.d?`<br>${esc(s.d)}`:''}</div></div>`).join('')}<div style="text-align:center;margin:10px 0">${badge(o.statut)}</div>${o.motif?`<div style="background:var(--re2);border-radius:var(--rs);padding:10px 13px;font-size:12px;color:#FF8FAA;margin-top:8px"><strong style="display:block;font-size:10px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;opacity:.6">Motif</strong>${esc(o.motif)}</div>`:''}<div class="mbtns"><button class="btn" style="flex:1" onclick="closeModal()">Fermer</button></div>`);}
 function confirmDel(id){const o=orders.find(x=>x.id===id);openModal(`<h3>🗑️ Supprimer ?</h3><p class="msub">${esc(o.id)} — ${esc(o.client)}</p><div style="background:var(--re2);border-radius:var(--rs);padding:12px;font-size:12px;color:#FF8FAA;margin-bottom:16px;font-weight:600">⚠️ Action irréversible — supprimée de l'app et du Sheet.</div><div class="mbtns"><button class="btn" style="flex:1" onclick="closeModal()">Annuler</button><button class="btn bd" style="flex:1" onclick="delOrder('${esc(id)}')">🗑️ Supprimer</button></div>`);}
-async function delOrder(id){orders=orders.filter(x=>x.id!==id);await post({action:'DELETE_COMMANDE',cmdId:id});closeModal();render();toast('🗑️ Supprimée');}
+async function delOrder(id){const i=orders.findIndex(x=>x.id===id),av=orders[i];orders=orders.filter(x=>x.id!==id);closeModal();render();toast('🗑️ Supprimée');envoyer({action:'DELETE_COMMANDE',cmdId:id},()=>{if(av&&!orders.some(x=>x.id===id)){orders.splice(Math.max(0,i),0,av);render();}});}
 function openMotif(type,id){const o=orders.find(x=>x.id===id);const mo=type==='ann'?MA:MR;openModal(`<h3>${type==='ann'?'✕ Annuler':'✕ Refusée'}</h3><p class="msub">${esc(o.id)} — ${esc(o.client)}</p><div class="mopts">${mo.map(m=>`<button class="mopt" onclick="selMot(this,'${esc(m)}')">${esc(m)}</button>`).join('')}</div><div class="fr" id="ar" style="display:none"><label>Préciser</label><textarea id="ma" placeholder="Décrivez..."></textarea></div><div class="fr"><label>Commentaire</label><textarea id="mc" style="min-height:56px" placeholder="Infos supplémentaires..."></textarea></div><div class="mbtns"><button class="btn" style="flex:1" onclick="closeModal()">Retour</button><button class="btn bd" style="flex:1" onclick="submitMot('${type}','${esc(id)}')">Enregistrer</button></div>`);}
 function selMot(btn,val){document.querySelectorAll('.mopt').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');btn.dataset.val=val;const ar=document.getElementById('ar');if(ar)ar.style.display=val==='Autre'?'block':'none';}
 async function submitMot(type,id){const sel=document.querySelector('.mopt.sel');if(!sel){toast('⚠️ Sélectionne un motif');return;}const base=sel.dataset.val;const autre=document.getElementById('ma')?.value||'';const comment=document.getElementById('mc')?.value||'';const motif=(base==='Autre'?autre||'Autre':base)+(comment?` — ${comment}`:'');closeModal();await updSt(id,type==='ann'?'Annulée':'Refusée',motif);}
@@ -2100,12 +2180,14 @@ async function confirmerLivraison(id){
   if(!(q>=1&&q<=999)){toast('⚠️ Indique le nombre de pièces livrées');return;}
   if(!frais||parseFloat(frais)<=0){toast('⚠️ Entre tes frais de livraison');return;}
   const o=orders.find(x=>x.id===id);
+  const av=o?{qte:o.qte,prixL:o.prixL,prix:o.prix,fraisL:o.fraisL,frais:o.frais,statut:o.statut,motif:o.motif}:null;
   if(o){const p=prixPourQte(o,q);if(q!==o.qte){o.qte=q;o.prixL=p.puL;o.prix=p.pu;}o.fraisL=parseFloat(frais);o.frais=toUSD(o.fraisL,o.dev);o.statut='Livrée ✓';o.motif=note;stockBouge(o.livreur,o.produit,-q);}
-  await post({action:'CONFIRM_LIVRAISON',cmdId:id,statut:'Livrée ✓',frais:frais,motif:note,qteLivree:String(q)});
+  envoyer({action:'CONFIRM_LIVRAISON',cmdId:id,statut:'Livrée ✓',frais:frais,motif:note,qteLivree:String(q)},
+    ()=>{if(o&&av){Object.assign(o,av);stockBouge(o.livreur,o.produit,q);}render();});
   closeModal();
   render();
   toast('✅ Livraison confirmée ! Frais : '+frais+' '+((orders.find(x=>x.id===id)||{}).dev||''));
-  setTimeout(()=>swTab('mes_liv'), 1500);
+  setTimeout(()=>{if(role==='livreur')swTab('mes_liv');}, 1500);
 }
 
 function openRefusLiv(id){
@@ -2144,29 +2226,29 @@ async function validerRefusLiv(id){
   if(!motif){toast('⚠️ Entre un motif');return;}
   if(!_choixRefus){toast('⚠️ Choisis le type de refus');return;}
   if(_choixRefus==='def'){
-    localUp(id,{statut:'Refusée',motif});
-    await post({action:'UPDATE_STATUT',cmdId:id,statut:'Refusée',motif});
+    const av=_avant(id);localUp(id,{statut:'Refusée',motif});
+    envoyer({action:'UPDATE_STATUT',cmdId:id,statut:'Refusée',motif},()=>localUp(id,av));
     closeModal();
     toast('❌ Commande refusée définitivement');
-    setTimeout(()=>swTab('mes_liv'),1500);
+    setTimeout(()=>{if(role==='livreur')swTab('mes_liv');},1500);
   } else {
-    localUp(id,{statut:'À rappeler',motif});
-    await post({action:'UPDATE_STATUT',cmdId:id,statut:'À rappeler',motif});
+    const av=_avant(id);localUp(id,{statut:'À rappeler',motif});
+    envoyer({action:'UPDATE_STATUT',cmdId:id,statut:'À rappeler',motif},()=>localUp(id,av));
     closeModal();
     toast('🔴 Closeur alertée pour rappeler le client');
-    setTimeout(()=>swTab('mes_liv'),1500);
+    setTimeout(()=>{if(role==='livreur')swTab('mes_liv');},1500);
   }
   _choixRefus='';
 }
 
 async function marquerARappeler(id){
   const motif=document.getElementById('motifRappel')?.value||'';
-  localUp(id,{statut:'À rappeler',motif:motif});
-  await post({action:'UPDATE_STATUT',cmdId:id,statut:'À rappeler',motif:motif});
+  const av=_avant(id);localUp(id,{statut:'À rappeler',motif:motif});
+  envoyer({action:'UPDATE_STATUT',cmdId:id,statut:'À rappeler',motif:motif},()=>localUp(id,av));
   closeModal();
   render();
   toast('🔴 Closeur alertée pour rappeler le client');
-  setTimeout(()=>swTab('mes_liv'),1500);
+  setTimeout(()=>{if(role==='livreur')swTab('mes_liv');},1500);
 }
 
 function relancerLivraison(id){
@@ -2208,6 +2290,7 @@ async function confirmerRelance(id){
   const note=document.getElementById('rnoteliv')?.value||'';
   const qtier=document.getElementById('rquartier')?.value||'';
   const o=orders.find(x=>x.id===id);
+  const av=o?{livreur:o.livreur,statut:o.statut,dateLiv:o.dateLiv,heureLiv:o.heureLiv,noteLiv:o.noteLiv,quartier:o.quartier,motif:o.motif}:null;
   if(o){
     o.livreur=lv;
     o.statut='Assignée livreur';
@@ -2217,7 +2300,8 @@ async function confirmerRelance(id){
     o.quartier=qtier;
     o.motif='';
   }
-  await post({action:'ASSIGN_LIVREUR',cmdId:id,livreurNom:lv,dateLiv:dliv,heureLiv:hliv,noteLiv:note,quartier:qtier,quartierCol:qtier});
+  envoyer({action:'ASSIGN_LIVREUR',cmdId:id,livreurNom:lv,dateLiv:dliv,heureLiv:hliv,noteLiv:note,quartier:qtier,quartierCol:qtier},
+    ()=>{if(o&&av)Object.assign(o,av);if(window._apId===id)closeModal();render();});
   closeModal();
   render();
   afterPlan(id,'Livraison relancée');
@@ -2237,8 +2321,8 @@ async function fermerDefinitivement(id){
 
 async function confirmerFermeture(id){
   const motif=document.getElementById('motifFinal')?.value||'Refus définitif après rappel';
-  localUp(id,{statut:'Refusée',motif});
-  await post({action:'UPDATE_STATUT',cmdId:id,statut:'Refusée',motif});
+  const av=_avant(id);localUp(id,{statut:'Refusée',motif});
+  envoyer({action:'UPDATE_STATUT',cmdId:id,statut:'Refusée',motif},()=>localUp(id,av));
   closeModal();
   toast('❌ Commande fermée définitivement');
 }
@@ -2249,7 +2333,10 @@ async function init(){
   if(kp){setCode(kp.trim());try{history.replaceState(null,'',location.pathname);}catch(e){}}
   if(!getCode()){showLogin();return;}
   let me;
-  try{
+  // Ouverture instantanée : on affiche tout de suite les données gardées sur le téléphone (moins de 2 jours), puis on met à jour en arrière-plan
+  const cc0=loadCache(),viaCache=!!(cc0&&Date.now()-cc0.t<172800000);
+  if(viaCache){me=cc0.j;_dp=Promise.resolve(me);_dt=Date.now();}
+  else try{
     // un seul appel au serveur : identifie ET charge les données (avant : 2 appels l'un après l'autre)
     const r=await fetch(SCRIPT_URL+'?'+new URLSearchParams({action:'DATA',code:getCode()}).toString());
     me=await r.json();
@@ -2289,9 +2376,15 @@ async function init(){
   try{if(!localStorage.getItem('CA_CUR')&&UROLE!=='admin'&&orders[0]){CC=orders[0].dev;document.getElementById('clbl').textContent=CC;}}catch(e){}
   render();
   refreshRates();
+  if(viaCache){ss('l');api({action:'DATA'}).then(j=>{
+      if(!j.ok)throw new Error(j.msg||'Erreur');
+      if(j.role!==me.role||String(j.nom||'')!==String(me.nom||'')||String(j.type||'')!==String(me.type||'')){saveCache(j);location.reload();return;}
+      saveCache(j);_dp=Promise.resolve(j);_dt=Date.now();return refreshNow();
+    }).catch(e=>{if(e&&e.message!=='auth')ss('e');});}
   // Rafraîchissement toutes les 60s
   setInterval(async()=>{
-    try{const[o,c]=await Promise.all([loadOrders(),loadConfig()]);orders=o;cfg=c;ss('');if(!editing())render();}
+    if(_pend)return;
+    try{const[o,c]=await Promise.all([loadOrders(),loadConfig()]);if(_pend)return;orders=o;cfg=c;ss('');if(!editing())render();}
     catch(e){ss('e');}
   },90000);
 
