@@ -2376,7 +2376,7 @@ async function pageLien(rp,a){
   document.querySelector('.app').style.display='none';
   const L=document.createElement('div');L.id='lienp';L.style.cssText='max-width:520px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 40px';document.body.appendChild(L);
   L.innerHTML=lienTete()+'<div class="empty">⏳ Chargement de la livraison…</div>';
-  let j;try{j=await (await fetch(SCRIPT_URL+'?'+new URLSearchParams({action:'LIEN_VOIR',c:W.c,t:W.t}))).json();}catch(e){j={ok:false,msg:'Connexion impossible. Vérifie ton internet puis rouvre le lien.'};}
+  let j;try{j=await (await fetch(SCRIPT_URL+'?'+new URLSearchParams({action:'LIEN_VOIR',cmd:W.c,jt:W.t}))).json();}catch(e){j={ok:false,msg:'Connexion impossible. Vérifie ton internet puis rouvre le lien.'};}
   if(!j.ok){L.innerHTML=lienTete()+`<div class="card"><div class="cb" style="text-align:center;padding:26px 16px"><div style="font-size:40px">⚠️</div><div style="font-weight:800;margin-top:8px">${esc(j.msg||'Lien invalide')}</div></div></div>`;return;}
   W.cmd=j.cmd;W.frais=j.fraisDefaut||'';W.dev=devPays(j.cmd.pays);lienRender();
 }
@@ -2416,7 +2416,7 @@ function lienRender(){
 }
 async function lienEnvoi(r){
   if(W.fini)return;const v=id=>(document.getElementById(id)?.value||'').trim();
-  const p={action:'LIEN_ACTION',c:W.c,t:W.t,r};let fin;
+  const p={action:'LIEN_ACTION',cmd:W.c,jt:W.t,r};   // jamais « c » ni « sid » : noms réservés par Google Apps Scriptlet fin;
   if(r==='livree'){const f=v('lf').replace(',','.');if(f===''||isNaN(Number(f))||Number(f)<0){W.err='Indique les frais de livraison (0 si aucun).';lienRender();return;}
     Object.assign(p,{qteLivree:v('lq'),frais:f,motif:v('ln')});fin={ic:'✅',txt:'Livrée · '+v('lq')+' pièce(s)'};}
   if(r==='refusee'||r==='rappeler'){const m=v('lm');if(!m){W.err='Écris ce qui s\'est passé.';lienRender();return;}p.motif=m;fin={ic:r==='refusee'?'❌':'📞',txt:(r==='refusee'?'Refus définitif':'À rappeler')+' · '+m};}
