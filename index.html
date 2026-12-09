@@ -214,9 +214,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
   .kg{grid-template-columns:repeat(8,1fr)}
 }
 /* ═══ Écran d'ouverture animé ═══ */
-#splash{--spl-bg:#0d0e17;--spl-ink:#ffffff}
-@media (prefers-color-scheme:light){#splash{--spl-bg:#ffffff;--spl-ink:#575756}}
-:root[data-theme=dark] #splash{--spl-bg:#0d0e17;--spl-ink:#ffffff}:root[data-theme=light] #splash{--spl-bg:#ffffff;--spl-ink:#575756}
+#splash{--spl-bg:#0D0D18;--spl-ink:#ffffff}   /* toujours sombre : même fond que l'écran de lancement du téléphone (manifest.json) et que l'app */
 #splash{position:fixed;inset:0;z-index:2000;background:var(--spl-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .45s ease,visibility .45s}
 #splash.fin{opacity:0;visibility:hidden;pointer-events:none}
 .spl-logo{width:min(78vw,420px);height:auto;overflow:visible}
