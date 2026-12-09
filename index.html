@@ -2468,7 +2468,7 @@ async function pageLien(rp,a){
   L.innerHTML=lienTete()+'<div class="empty">⏳ Chargement de la livraison…</div>';
   let j;try{j=await (await fetch(SCRIPT_URL+'?'+new URLSearchParams({action:'LIEN_VOIR',cmd:W.c,jt:W.t}))).json();}catch(e){j={ok:false,msg:'Connexion impossible. Vérifie ton internet puis rouvre le lien.'};}
   if(!j.ok){L.innerHTML=lienTete()+`<div class="card"><div class="cb" style="text-align:center;padding:26px 16px"><div style="font-size:40px">⚠️</div><div style="font-weight:800;margin-top:8px">${esc(j.msg||'Lien invalide')}</div></div></div>`;return;}
-  W.cmd=j.cmd;W.frais=j.fraisDefaut||'';W.dev=devPays(j.cmd.pays);lienRender();
+  W.cmd=j.cmd;W.frais=j.fraisDefaut!==''&&j.fraisDefaut!=null&&!isNaN(Number(j.fraisDefaut))?String(Number(j.fraisDefaut)):'';W.dev=devPays(j.cmd.pays);W.offres=lireOffres(j.offres||'');W.q=parseInt(j.cmd.qte)||1;lienRender();
 }
 function lienTete(){return `<div style="display:flex;align-items:center;justify-content:center;padding:6px 0 16px"><img src="logo-blanc.png" alt="Bencor Shop" style="height:38px"></div>`;}
 function lienRender(){
@@ -2485,7 +2485,12 @@ function lienRender(){
   const btn=(k,ic,t,cl)=>`<button class="btn ${cl}" style="padding:16px 4px;font-size:14px;${W.choix===k?'outline:3px solid var(--t);outline-offset:1px':''}${W.choix&&W.choix!==k?';opacity:.45':''}" onclick="W.choix='${k}';lienRender()">${ic}<br>${t}</button>`;
   let f='';
   if(W.choix==='l')f=`<div class="card"><div class="cb"><div style="font-weight:800;margin-bottom:10px">✅ Livraison effectuée</div>
-    <div class="fr"><label>Pièces livrées</label><select id="lq">${Array.from({length:q},(_,i)=>q-i).map(n=>`<option ${n===q?'selected':''}>${n}</option>`).join('')}</select></div>
+    <div class="fr"><label>Pièces prises par le client</label>
+      <div style="display:flex;gap:8px;align-items:center"><button class="btn" style="width:52px;font-size:22px;padding:10px 0" onclick="lienQ(-1)">−</button>
+      <input type="number" id="lq" min="1" max="99" inputmode="numeric" value="${W.q}" style="text-align:center;font-size:22px;font-weight:900" oninput="lienQ(0)">
+      <button class="btn" style="width:52px;font-size:22px;padding:10px 0" onclick="lienQ(1)">+</button></div>
+      <div style="font-size:11.5px;color:#888;margin-top:5px">Commandé : ${q} pièce${q>1?'s':''}. Change si le client en prend plus ou moins.</div>
+      <div id="lqt" style="margin-top:8px;font-size:15px">${lienTotalTxt(W.q)}</div></div>
     <div class="fr"><label>Frais de livraison (${esc((DEV[W.dev]||{}).s||W.dev)})</label><input id="lf" type="number" inputmode="decimal" value="${esc(W.frais)}"></div>
     <div class="fr"><label>Note (facultatif)</label><input id="ln" type="text" placeholder="Ex : payé en Mobile Money"></div>
     <button class="btn bs bbl" style="padding:15px" ${W.envoi?'disabled':''} onclick="lienEnvoi('livree')">${W.envoi?'⏳ Enregistrement…':'✅ Confirmer la livraison'}</button></div></div>`;
@@ -2504,6 +2509,10 @@ function lienRender(){
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">${btn('l','✅','Livrée','bs')}${btn('r','❌','Refusée','bd')}${btn('p','📅','Reportée','bo')}</div>${f}
     ${W.err?`<div class="aok" style="background:var(--re2);color:#FF8FAA;border-color:rgba(255,77,109,.3);margin-top:10px">⚠️ ${esc(W.err)}</div>`:''}`;
 }
+// Prix pour N pièces sur la page du lien : offres du produit (CONFIGURATION, colonne J), sinon prix unitaire de la commande
+function lienTotal(n){const o=W.cmd,pu=parseFloat(String(o.prix||'0').replace(/[^0-9,.]/g,'').replace(',','.'))||0;const u=prixUnitPour(W.offres,n);return {tot:(u!==null?u:pu)*n,offre:!!(W.offres&&W.offres[n])};}
+function lienTotalTxt(n){const t=lienTotal(n);return `💵 À encaisser pour ${n} pièce${n>1?'s':''} : <b>${montantLoc(t.tot,W.dev)}</b>${t.offre?' <span style="font-size:11px;color:var(--gr)">(offre)</span>':''}`;}
+function lienQ(d){const e=document.getElementById('lq');if(!e)return;let n=parseInt(e.value)||1;n=Math.max(1,Math.min(99,n+d));if(d)e.value=n;W.q=n;const t=document.getElementById('lqt');if(t)t.innerHTML=lienTotalTxt(n);}
 async function lienEnvoi(r){
   if(W.fini)return;const v=id=>(document.getElementById(id)?.value||'').trim();
   const p={action:'LIEN_ACTION',cmd:W.c,jt:W.t,r};   // jamais « c » ni « sid » : noms réservés par Google Apps Scriptlet fin;
