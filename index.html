@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Bencor Shop">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
-<script src="firebase-config.js"></script>
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="firebase-config.js" defer></script>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <title>Bencor Shop</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -25,7 +25,7 @@
   --re:#FF5C7A;--re2:rgba(255,92,122,.12);
   --r:14px;--rs:9px;
 }
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:#0D0D18}
 html,body{height:100%;overflow-x:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--t);font-size:14px}
 .app{display:flex;flex-direction:column;min-height:100vh}
 .top{background:var(--bg2);border-bottom:1px solid var(--b);padding:10px max(16px,calc((100vw - 760px)/2 + 14px));padding-top:max(10px,env(safe-area-inset-top));min-height:48px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50}
@@ -249,6 +249,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
 @keyframes splCharge{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){#splash *{animation:none!important}.spl-shop,.spl-sacg,.spl-vit,.spl-fleche,.spl-barre{opacity:1!important}.spl-sourire,.spl-roue,.spl-wipe{transform:none!important}.spl-traine{display:none}}
 #splash.cache{display:none}
+.spl-txt{display:none;font-size:13px;color:#8a8ca3;opacity:0;animation:splApparait .3s ease 1.9s forwards;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+#splash.lien .spl-txt{display:block}
 </style>
 </head>
 <body>
@@ -264,8 +266,14 @@ tr:hover td{background:rgba(255,255,255,.02)}
 <path class="spl-vit spl-v1" d="M699.11,152.93C696.70,152.26 694.81,149.36 695.05,146.70C695.25,144.60 696.01,143.62 700.65,139.63C705.08,135.81 705.71,135.37 707.44,134.92C710.02,134.24 712.95,135.64 714.18,138.15C714.61,139.04 714.62,139.09 714.62,140.74C714.62,142.44 714.62,142.44 714.14,143.41C713.54,144.63 713.08,145.10 709.53,148.15C703.92,152.96 703.82,153.02 701.36,153.07C700.28,153.10 699.52,153.05 699.11,152.93Z"/><path class="spl-vit spl-v2" d="M724.95,162.31C721.28,161.53 719.31,157.19 721.03,153.68C721.90,151.91 729.76,145.15 731.91,144.32C733.72,143.63 734.69,143.68 736.54,144.57C740.49,146.46 741.19,151.38 737.97,154.48C736.58,155.82 730.65,160.86 729.87,161.36C728.50,162.24 726.47,162.63 724.95,162.31Z"/><path class="spl-vit spl-v3" d="M735.12,191.90C730.99,190.87 728.90,186.81 730.69,183.26C731.26,182.13 734.83,177.91 737.61,175.10C739.95,172.72 740.20,172.60 742.79,172.60C745.03,172.60 745.43,172.74 746.81,174.05C749.43,176.53 749.48,179.45 746.97,182.78C746.11,183.91 741.21,189.38 740.23,190.30C738.85,191.59 736.65,192.27 735.12,191.90Z"/>
 <path class="spl-fleche" d="M761.56,168.46C760.10,167.99 759.66,167.27 757.51,161.85C756.69,159.78 755.70,157.26 755.28,156.22C754.87,155.18 754.09,153.18 753.53,151.75C752.99,150.33 752.20,148.35 751.80,147.35C751.38,146.35 750.71,144.63 750.30,143.53C749.07,140.29 747.73,137.09 747.37,136.51C746.67,135.41 745.26,134.19 743.42,133.12C741.57,132.03 733.51,127.24 724.85,122.06C717.64,117.76 717.24,117.45 716.79,115.96C716.19,113.83 717.11,111.54 718.89,110.75C719.66,110.42 722.62,109.77 724.78,109.46C725.82,109.32 727.08,109.08 727.58,108.94C728.09,108.81 729.30,108.58 730.30,108.43C731.29,108.29 732.58,108.07 733.16,107.93C733.73,107.79 735.08,107.54 736.14,107.40C737.19,107.24 738.47,107.01 738.98,106.87C739.48,106.74 740.70,106.50 741.70,106.36C742.68,106.22 743.98,106.00 744.55,105.86C745.13,105.72 746.42,105.48 747.45,105.33C748.46,105.18 749.86,104.93 750.54,104.74C751.23,104.58 752.33,104.37 752.99,104.29C753.64,104.23 754.76,104.02 755.50,103.84C756.24,103.66 757.68,103.40 758.71,103.25C759.75,103.11 761.19,102.85 761.93,102.67C762.66,102.49 763.78,102.30 764.41,102.22C765.05,102.14 766.16,101.95 766.90,101.77C767.64,101.58 769.07,101.32 770.11,101.18C771.15,101.04 772.58,100.78 773.32,100.60C774.06,100.42 775.17,100.22 775.81,100.15C776.44,100.07 777.56,99.87 778.29,99.69C781.43,98.92 782.88,98.97 784.73,99.90C787.22,101.14 788.51,103.45 788.33,106.30C788.25,107.53 788.14,107.93 787.07,110.83C786.26,113.07 785.04,116.46 784.20,118.86C783.11,121.94 782.71,123.07 781.96,125.14C780.95,127.94 779.77,131.23 779.02,133.36C777.93,136.45 777.53,137.57 776.78,139.64C775.73,142.54 774.56,145.80 773.87,147.80C773.53,148.76 773.00,150.22 772.70,151.04C772.12,152.66 771.25,155.07 770.56,157.00C770.33,157.67 769.89,158.90 769.59,159.72C769.29,160.53 768.87,161.76 768.62,162.44C767.13,166.70 766.68,167.51 765.44,168.20C764.59,168.66 762.61,168.79 761.56,168.46Z"/>
 <rect class="spl-reflet" x="-200" y="-30" width="160" height="290" fill="url(#splReflet)" mask="url(#splMask)"/>
-</svg><div class="spl-barre"><i></i></div></div>
-<script>/* page de résultat d'un livreur (lien WhatsApp) : pas d'animation */try{if(new URLSearchParams(location.search).get('r'))document.getElementById('splash').classList.add('cache');}catch(e){}</script>
+</svg><div class="spl-barre"><i></i></div><div class="spl-txt">Chargement de ta livraison…</div></div>
+<script>/* Adresse du serveur, et lien WhatsApp d'un livreur : on demande la livraison au serveur TOUT DE SUITE,
+   pendant que le reste de l'app se télécharge, et on affiche un écran de chargement sans attendre. */
+window.__SU="https://script.google.com/macros/s/AKfycbzUdq2b7I2xyBpmhQJrv1JmU771bb10LXwOK-DgEji5lpAPcKNY15nzIxruWC93GOPfCA/exec";
+try{(function(){var q=new URLSearchParams(location.search),r=q.get('r');if(!r)return;
+  var sp=document.getElementById('splash');sp.classList.add('lien');window.__lienPage=true;
+  var i=r.lastIndexOf('.');if(i>0){window.__lienP=fetch(window.__SU+'?'+new URLSearchParams({action:'LIEN_VOIR',cmd:r.slice(0,i),jt:r.slice(i+1)})).then(function(x){return x.json();});window.__lienP.catch(function(){});}
+  })();}catch(e){}</script>
 <div class="app">
 <div class="top">
   <img class="hlogo" src="logo-blanc.png" alt="Bencor Shop"><div class="ptitle" id="ptitle"></div>
@@ -317,7 +325,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
 </div>
 <script>
 const SHEET_ID="1-UoulnD4iOFmZ9M_Thbm8qzeDdBGCFRjinbyIY0Syyc";
-const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzUdq2b7I2xyBpmhQJrv1JmU771bb10LXwOK-DgEji5lpAPcKNY15nzIxruWC93GOPfCA/exec";
+const SCRIPT_URL=window.__SU;   // déclarée en haut de la page (lien WhatsApp : demande lancée tout de suite)
 // Monnaies disponibles. r = taux de secours (unités pour 1 USD) si internet ne répond pas ; les vrais taux viennent d'internet.
 const DEV={
   USD:{s:'$',n:'Dollar US',r:1},CAD:{s:'CA$',n:'Dollar canadien',r:1.38},EUR:{s:'€',n:'Euro',r:0.92},GBP:{s:'£',n:'Livre sterling',r:0.78},
@@ -547,8 +555,8 @@ async function refreshNow(){try{const[o,c]=await Promise.all([loadOrders(),loadC
 function parseCSV(txt){const rows=[];for(const line of txt.split('\n')){if(!line.trim())continue;const cells=[];let c='',inQ=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(inQ&&line[i+1]==='"'){c+='"';i++;}else inQ=!inQ;}else if(ch===','&&!inQ){cells.push(c.trim());c='';}else c+=ch;}cells.push(c.trim());rows.push(cells);}return rows;}
 const C={ID:0,DATE:1,QUARTIER:2,CLIENT:3,TEL:4,PAYS:5,VILLE:6,PRODUIT:7,QTE:8,PRIX:10,FRAIS:12,CLOSEUR:14,LIVREUR:16,DATELIV:18,STATUT:19,MOTIF:20,SOURCE:23};
 let LIENS={};
-async function loadOrders(){const _d=await fetchData();LIENS=_d.liens||LIENS||{};SOCS=_d.societes||SOCS||[];const rows=_d.commandes;return rows.filter(r=>r[C.CLIENT]?.trim()).map(r=>({id:r[C.ID]||'',date:r[C.DATE]||'',shopify:r[C.SHOPIFY]||'',client:r[C.CLIENT]||'',tel:r[C.TEL]||'',pays:r[C.PAYS]||'',ville:r[C.VILLE]||'',produit:r[C.PRODUIT]||'',qte:parseInt(r[C.QTE])||1,prixL:parseFloat(String(r[C.PRIX]||'0').replace(/[^0-9,.]/g,'').replace(',','.'))||0,fraisL:parseFloat(String(r[C.FRAIS]||'0').replace(/[^0-9,.]/g,'').replace(',','.'))||0,dev:devPays(r[C.PAYS]),closeur:r[C.CLOSEUR]||'',livreur:r[C.LIVREUR]||'',statut:r[C.STATUT]||'En attente',motif:r[C.MOTIF]||'',quartier:r[C.QUARTIER]||'',coursier:r[24]||'',dateLiv:(()=>{const d=(r[C.DATELIV]||'').split('|');return d[0]||'';})(),heureLiv:(()=>{const d=(r[C.DATELIV]||'').split('|');return d[1]||'';})(),noteLiv:(()=>{const d=(r[C.DATELIV]||'').split('|');return d.slice(2).join('|')||'';})(),source:r[C.SOURCE]||'',reports:r[25]||'',maj:r[26]||'',tent:r[27]||'',vu:r[28]||'',informe:r[30]||''})).map(o=>{o.prix=toUSD(o.prixL,o.dev);o.frais=toUSD(o.fraisL,o.dev);return o;});}
-async function loadConfig(){const rows=(await fetchData()).config;const P=[],PV=[],LV=[],CL=[];LVALL.length=0;for(const r of rows){const id=(r[0]||'').trim();if(!id)continue;if(id.startsWith('PRD')&&r[1])P.push({id,nom:r[1].trim(),prixAchat:(v=>parseFloat(String(v||'').replace(/[^0-9,.\-]/g,'').replace(',','.'))||0)(r[3]),prixVente:parseFloat(String(r[4]||'0').replace(',','.'))||0,besoin:String(r[8]||'').trim(),offres:lireOffres(r[9])});if(id.startsWith('PV')&&r[1]&&r[2]){const a=(r[4]||'O').trim();if(a==='O'||a==='')PV.push({pays:r[1].trim(),ville:r[2].trim()});}if(id.startsWith('LIV')&&r[1]){LVALL.push({id,nom:(r[1]+' '+(r[2]||'')).trim(),tel:String(r[3]||'').trim(),pays:r[4]||''});const a=(r[7]||'O').trim();if(a==='O'||a==='')LV.push({id,nom:(r[1]+' '+(r[2]||'')).trim(),tel:r[3]||'',pays:r[4]||'',ville:r[5]||'',frais:toUSD(parseFloat(String(r[6]||'').replace(',','.'))||0,devPays(r[4]))||3.5});}if(id.startsWith('CLO')&&r[1]){const a=(r[6]||'O').trim();if(a==='O'||a==='')CL.push({id,nom:(r[1]+' '+(r[2]||'')).trim(),tel:r[3]||'',commission:parseFloat(String(r[5]||'3').replace(',','.'))||3});}}const paysUniques=[...new Set(PV.map(p=>p.pays))].filter(Boolean);const villesParPays={};PV.forEach(p=>{if(!villesParPays[p.pays])villesParPays[p.pays]=[];if(!villesParPays[p.pays].includes(p.ville))villesParPays[p.pays].push(p.ville);});STOCK=(await fetchData()).stock||[];return{produits:P,paysUniques,villesParPays,livreurs:LV,closeurs:CL,coursiers:(await fetchData()).coursiers||[],reglements:(await fetchData()).reglements||[],pub:(await fetchData()).pub||[]};}
+async function loadOrders(){const _d=await fetchData();LIENS=_d.liens||LIENS||{};SOCS=_d.societes||SOCS||[];const rows=_d.commandes;return rows.filter(r=>r[C.CLIENT]?.trim()).map(r=>({id:r[C.ID]||'',date:r[C.DATE]||'',shopify:r[C.SHOPIFY]||'',client:r[C.CLIENT]||'',tel:r[C.TEL]||'',pays:r[C.PAYS]||'',ville:r[C.VILLE]||'',produit:r[C.PRODUIT]||'',qte:parseInt(r[C.QTE])||1,prixL:parseFloat(String(r[C.PRIX]||'0').replace(/[^0-9,.]/g,'').replace(',','.'))||0,fraisL:parseFloat(String(r[C.FRAIS]||'0').replace(/[^0-9,.]/g,'').replace(',','.'))||0,dev:devPays(r[C.PAYS]),closeur:r[C.CLOSEUR]||'',livreur:r[C.LIVREUR]||'',statut:r[C.STATUT]||'En attente',motif:r[C.MOTIF]||'',quartier:r[C.QUARTIER]||'',coursier:r[24]||'',depot:r[33]||'',res:r[34]||'',dateLiv:(()=>{const d=(r[C.DATELIV]||'').split('|');return d[0]||'';})(),heureLiv:(()=>{const d=(r[C.DATELIV]||'').split('|');return d[1]||'';})(),noteLiv:(()=>{const d=(r[C.DATELIV]||'').split('|');return d.slice(2).join('|')||'';})(),source:r[C.SOURCE]||'',reports:r[25]||'',maj:r[26]||'',tent:r[27]||'',vu:r[28]||'',informe:r[30]||''})).map(o=>{o.prix=toUSD(o.prixL,o.dev);o.frais=toUSD(o.fraisL,o.dev);return o;});}
+async function loadConfig(){const rows=(await fetchData()).config;const P=[],PV=[],LV=[],CL=[];LVALL.length=0;for(const r of rows){const id=(r[0]||'').trim();if(!id)continue;if(id.startsWith('PRD')&&r[1])P.push({id,nom:r[1].trim(),prixAchat:(v=>parseFloat(String(v||'').replace(/[^0-9,.\-]/g,'').replace(',','.'))||0)(r[3]),prixVente:parseFloat(String(r[4]||'0').replace(',','.'))||0,besoin:String(r[8]||'').trim(),offres:lireOffres(r[9])});if(id.startsWith('PV')&&r[1]&&r[2]){const a=(r[4]||'O').trim();if(a==='O'||a==='')PV.push({pays:r[1].trim(),ville:r[2].trim()});}if(id.startsWith('LIV')&&r[1]){LVALL.push({id,nom:(r[1]+' '+(r[2]||'')).trim(),tel:String(r[3]||'').trim(),pays:r[4]||''});const a=(r[7]||'O').trim();if(a==='O'||a==='')LV.push({id,nom:(r[1]+' '+(r[2]||'')).trim(),tel:r[3]||'',pays:r[4]||'',ville:r[5]||'',frais:toUSD(parseFloat(String(r[6]||'').replace(',','.'))||0,devPays(r[4]))||3.5});}if(id.startsWith('CLO')&&r[1]){const a=(r[6]||'O').trim();if(a==='O'||a==='')CL.push({id,nom:(r[1]+' '+(r[2]||'')).trim(),tel:r[3]||'',commission:parseFloat(String(r[5]||'3').replace(',','.'))||3});}}const paysUniques=[...new Set(PV.map(p=>p.pays))].filter(Boolean);const villesParPays={};PV.forEach(p=>{if(!villesParPays[p.pays])villesParPays[p.pays]=[];if(!villesParPays[p.pays].includes(p.ville))villesParPays[p.pays].push(p.ville);});STOCK=(await fetchData()).stock||[];return{produits:P,paysUniques,villesParPays,livreurs:LV,closeurs:CL,coursiers:(await fetchData()).coursiers||[],depots:(await fetchData()).depots||[],reglements:(await fetchData()).reglements||[],pub:(await fetchData()).pub||[]};}
 let _pend=0;
 function _finEnvoi(){_pend=Math.max(0,_pend-1);if(!_pend){clearTimeout(window._rsT);window._rsT=setTimeout(()=>{if(!_pend){_dp=null;refreshNow();}},1500);}}
 // Envoi en arrière-plan : l'écran avance tout de suite ; si le Sheet refuse, on remet comme avant et on prévient.
@@ -604,6 +612,10 @@ async function post(payload){
       params.append('frais',payload.frais||'0');
       params.append('motif',payload.motif||'');
       if(payload.qteLivree) params.append('qteLivree',payload.qteLivree);
+    } else if(payload.action==='SET_DEPOT') {
+      params.append('action','UPDATE');
+      params.append('id',payload.cmdId||'');
+      params.append('depot',payload.depot||'');
     } else if(payload.action==='SET_COURSIER') {
       params.append('action','UPDATE');
       params.append('id',payload.cmdId||'');
@@ -833,14 +845,58 @@ async function delVersement(id){
   ecrireFond({action:'REGLEMENT_DEL',id},()=>{cfg.reglements=av;render();});
 }
 
+// ═══════════ SOCIÉTÉ DE LIVRAISON : dépôts ═══════════
+const villeSeule=v=>String(v||'').replace(/\s*—\s*.*$/,'').trim();
+const depotsDe=soc=>(cfg.depots||[]).filter(d=>nomCle(d.societe)===nomCle(soc));
+const mesDepots=()=>depotsDe(socNom());
+// Dépôt d'où part la livraison : celui choisi, sinon le seul dépôt de la société dans la ville du client
+function depotEff(o){
+  const l=depotsDe(o.livreur);
+  if(o.depot)return l.find(d=>nomCle(d.nom)===nomCle(o.depot))||{nom:o.depot,ville:'',adresse:'',tel:''};
+  const v=l.filter(d=>nomCle(d.ville)===nomCle(villeSeule(o.ville)));
+  return v.length===1?v[0]:null;
+}
+const depotTxt=d=>d?d.nom+(d.adresse?' — '+d.adresse:'')+(d.ville&&!d.adresse?' ('+d.ville+')':''):'';
+function depotPick(o){
+  const l=mesDepots();if(!l.length)return '';
+  const e=depotEff(o),auto=!o.depot&&e;
+  const tri=l.slice().sort((a,b)=>(nomCle(b.ville)===nomCle(villeSeule(o.ville)))-(nomCle(a.ville)===nomCle(villeSeule(o.ville))));
+  return `<div class="fr" style="margin:10px 0 4px"><label>🏢 Dépôt de départ${auto?' <span style="font-weight:400;color:#888">(seul dépôt à '+esc(e.ville)+')</span>':''}</label><select onchange="setDepot('${esc(o.id)}',this.value)"><option value="">${auto?'— '+esc(e.nom)+' (automatique) —':'— choisir le dépôt —'}</option>${tri.map(d=>`<option value="${esc(d.nom)}" ${o.depot&&nomCle(o.depot)===nomCle(d.nom)?'selected':''}>${esc(d.nom)}${d.ville?' · '+esc(d.ville):''}</option>`).join('')}</select></div>`;
+}
+function setDepot(id,nom){
+  const o=orders.find(x=>x.id===id);if(!o)return;const avant=o.depot||'';
+  o.depot=nom;render();toast(nom?'✓ Départ du dépôt '+nom:'Dépôt retiré');
+  envoyer({action:'SET_DEPOT',cmdId:id,depot:nom},()=>{o.depot=avant;render();});
+}
+async function addDepot(){
+  const g=id=>(document.getElementById(id)?.value||'').trim();
+  const nom=g('newDep'),ville=g('newDepV'),adresse=g('newDepA'),tel=g('newDepT').replace(/[^0-9+ ]/g,'');
+  if(nom.length<2){toast('Entre le nom du dépôt');return;}
+  if(!ville){toast('Indique la ville du dépôt');return;}
+  if(mesDepots().some(d=>nomCle(d.nom)===nomCle(nom))){toast('Ce dépôt existe déjà');return;}
+  const d={societe:socNom(),nom,ville,adresse,tel};(cfg.depots=cfg.depots||[]).push(d);render();toast('✓ Dépôt ajouté');
+  ecrireFond({action:'DEPOT_ADD',nom,ville,adresse,tel,societe:socNom()},()=>{cfg.depots=cfg.depots.filter(x=>x!==d);render();});
+}
+async function delDepot(nom){
+  if(!confirm('Retirer le dépôt '+nom+' ? Les livraisons déjà faites gardent son nom.'))return;
+  const av=(cfg.depots||[]).slice(),k=nomCle(socNom());cfg.depots=av.filter(d=>!(d.nom===nom&&nomCle(d.societe)===k));render();toast('Dépôt retiré');
+  ecrireFond({action:'DEPOT_DEL',nom,societe:socNom()},()=>{cfg.depots=av;render();});
+}
+function depotCoursier(nom,dep){
+  const c=mesCoursiers().find(x=>x.nom===nom);if(!c)return;const av=c.depot||'';
+  c.depot=dep;render();toast(dep?'✓ '+nom+' rattaché à '+dep:'Dépôt retiré');
+  ecrireFond({action:'COURSIER_DEPOT',nom,depot:dep,societe:socNom()},()=>{c.depot=av;render();});
+}
+
 // ═══════════ SOCIÉTÉ DE LIVRAISON : coursiers ═══════════
 function coursierPick(o){
   const l=mesCoursiers();
-  return `<div class="fr" style="margin:10px 0 4px"><label>👤 Coursier</label><select onchange="setCoursier('${esc(o.id)}',this.value)"><option value="">— non assigné —</option>${l.map(c=>`<option ${o.coursier===c.nom?'selected':''}>${esc(c.nom)}</option>`).join('')}</select></div>${o.coursier?`<button class="btn bs" style="width:100%;margin:6px 0 2px" onclick="waCoursier('${esc(o.id)}')">💬 Envoyer la livraison à ${esc(o.coursier)} (WhatsApp)</button>`:''}${l.length?'':'<div style="font-size:11px;color:#FFB547">Ajoute d\'abord tes coursiers dans l\'onglet 👥 Coursiers.</div>'}`;
+  return depotPick(o)+`<div class="fr" style="margin:10px 0 4px"><label>👤 Coursier</label><select onchange="setCoursier('${esc(o.id)}',this.value)"><option value="">— non assigné —</option>${l.map(c=>`<option ${o.coursier===c.nom?'selected':''}>${esc(c.nom)}</option>`).join('')}</select></div>${o.coursier?`<button class="btn bs" style="width:100%;margin:6px 0 2px" onclick="waCoursier('${esc(o.id)}')">💬 Envoyer la livraison à ${esc(o.coursier)} (WhatsApp)</button>`:''}${l.length?'':'<div style="font-size:11px;color:#FFB547">Ajoute d\'abord tes coursiers dans l\'onglet 👥 Coursiers.</div>'}`;
 }
 async function setCoursier(id,nom){
   const o=orders.find(x=>x.id===id);const avant=o?.coursier||'';
   if(o)o.coursier=nom;
+  const cc=mesCoursiers().find(x=>x.nom===nom);if(o&&nom&&!o.depot&&cc&&cc.depot)o.depot=cc.depot;
   render();
   toast(nom?'✓ '+nom+' assigné — envoie-lui la livraison avec 💬':'Coursier retiré');
   envoyer({action:'SET_COURSIER',cmdId:id,coursier:nom},()=>{if(o)o.coursier=avant;render();});
@@ -850,17 +906,27 @@ function statsCour(nom){
   return {tot:l.length,enc:l.filter(o=>!['Livrée ✓','Refusée','Annulée','À rappeler'].includes(o.statut)).length,liv:l.filter(o=>o.statut==='Livrée ✓').length,ref:l.filter(o=>['Refusée','Annulée','À rappeler'].includes(o.statut)).length,cod:l.filter(o=>o.statut==='Livrée ✓').reduce((a,o)=>a+o.prix*o.qte,0),frais:l.filter(o=>o.statut==='Livrée ✓').reduce((a,o)=>a+o.frais,0)};
 }
 function rCoursiers(){
-  const l=mesCoursiers();
+  const l=mesCoursiers(),D=mesDepots();
   const sans=orders.filter(o=>o.livreur===socNom()&&!o.coursier&&!['Livrée ✓','Refusée','Annulée','À rappeler'].includes(o.statut)).length;
   return `${sans?`<div class="aok" style="background:var(--am2);color:#FFD080;border-color:rgba(255,181,71,.3)">⚠️ ${sans} livraison(s) en cours sans coursier</div>`:''}
   <div class="card"><div class="ch">👥 Mes coursiers <span class="pill" style="background:var(--ac2)">${l.length}</span></div><div class="cb" style="padding-top:4px">
-  ${l.map(c=>{const st=statsCour(c.nom);return `<div style="padding:12px 0;border-bottom:1px solid var(--b)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>👤 ${esc(c.nom)}</strong><span style="display:flex;gap:5px"><button class="btn bsm" data-n="${esc(c.nom)}" onclick="telCoursier(this.dataset.n)">📞 ${c.tel?'Modifier':'Ajouter'} n°</button><button class="btn bsm bd" onclick="delCoursier('${esc(c.nom).replace(/'/g,"\\'")}')">🗑</button></span></div><div style="font-size:12px;margin-top:4px;color:${c.tel?'#aaa':'#FFB547'}">${c.tel?'📞 '+esc(c.tel):'⚠️ Pas de numéro WhatsApp'}</div><div style="font-size:11px;color:#888;margin-top:5px">${st.enc} en cours · ${st.liv} livrée(s) · ${st.ref} échec(s)</div></div>`;}).join('')||'<div class="empty">Aucun coursier pour le moment</div>'}
+  ${l.map(c=>{const st=statsCour(c.nom);return `<div style="padding:12px 0;border-bottom:1px solid var(--b)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>👤 ${esc(c.nom)}</strong><span style="display:flex;gap:5px"><button class="btn bsm" data-n="${esc(c.nom)}" onclick="telCoursier(this.dataset.n)">📞 ${c.tel?'Modifier':'Ajouter'} n°</button><button class="btn bsm bd" onclick="delCoursier('${esc(c.nom).replace(/'/g,"\\'")}')">🗑</button></span></div><div style="font-size:12px;margin-top:4px;color:${c.tel?'#aaa':'#FFB547'}">${c.tel?'📞 '+esc(c.tel):'⚠️ Pas de numéro WhatsApp'}</div><div style="font-size:11px;color:#888;margin-top:5px">${st.enc} en cours · ${st.liv} livrée(s) · ${st.ref} échec(s)</div>${D.length?`<div class="fr" style="display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:12px;color:#aaa">🏢<select style="flex:1;padding:7px 10px" data-n="${esc(c.nom)}" onchange="depotCoursier(this.dataset.n,this.value)"><option value="">— aucun dépôt —</option>${D.map(d=>`<option value="${esc(d.nom)}" ${c.depot&&nomCle(c.depot)===nomCle(d.nom)?'selected':''}>${esc(d.nom)}</option>`).join('')}</select></div>`:''}</div>`;}).join('')||'<div class="empty">Aucun coursier pour le moment</div>'}
   </div></div>
-  <div class="card"><div class="ch">➕ Ajouter un coursier</div><div class="cb"><div class="fr"><label>Nom du coursier</label><input id="newCour" type="text" placeholder="Prénom Nom" autocomplete="off"></div><div class="fr"><label>Numéro WhatsApp</label><input id="newCourTel" type="tel" placeholder="Ex : 677 42 13 81" autocomplete="off"></div><button class="btn bp bbl" onclick="addCoursier()">Ajouter</button></div></div>`;
+  <div class="card"><div class="ch">➕ Ajouter un coursier</div><div class="cb"><div class="fr"><label>Nom du coursier</label><input id="newCour" type="text" placeholder="Prénom Nom" autocomplete="off"></div><div class="fr"><label>Numéro WhatsApp</label><input id="newCourTel" type="tel" placeholder="Ex : 677 42 13 81" autocomplete="off"></div><button class="btn bp bbl" onclick="addCoursier()">Ajouter</button></div></div>
+  <div class="card"><div class="ch">🏢 Mes dépôts <span class="pill" style="background:var(--ac2)">${D.length}</span></div><div class="cb" style="padding-top:4px">
+  <div style="font-size:12px;color:#888;line-height:1.5;margin:4px 0 6px">Les livraisons partent d'un dépôt. Choisis le dépôt sur chaque livraison ; s'il n'y a qu'un dépôt dans la ville du client, il est pris automatiquement.</div>
+  ${D.map(d=>{const n=orders.filter(o=>o.livreur===socNom()&&ST_CHEZ.includes(o.statut)&&nomCle(depotEff(o)?.nom)===nomCle(d.nom)).length;return `<div style="padding:12px 0;border-bottom:1px solid var(--b)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>🏢 ${esc(d.nom)}</strong><button class="btn bsm bd" data-n="${esc(d.nom)}" onclick="delDepot(this.dataset.n)">🗑</button></div><div style="font-size:12px;color:#aaa;margin-top:4px;line-height:1.5">📍 ${esc([d.adresse,d.ville].filter(Boolean).join(', '))}${d.tel?'<br>📞 '+esc(d.tel):''}</div><div style="font-size:11px;color:#888;margin-top:4px">${n} livraison(s) en cours · ${l.filter(c=>nomCle(c.depot)===nomCle(d.nom)).length} coursier(s)</div></div>`;}).join('')||'<div class="empty">Aucun dépôt pour le moment</div>'}
+  </div></div>
+  <div class="card"><div class="ch">➕ Ajouter un dépôt</div><div class="cb"><div class="fr"><label>Nom du dépôt</label><input id="newDep" type="text" placeholder="Ex : Dépôt Akwa" autocomplete="off"></div><div class="fr"><label>Ville</label><input id="newDepV" type="text" placeholder="Ex : Douala" autocomplete="off"></div><div class="fr"><label>Adresse / repère</label><input id="newDepA" type="text" placeholder="Ex : Rue Joss, face pharmacie" autocomplete="off"></div><div class="fr"><label>Téléphone du dépôt (facultatif)</label><input id="newDepT" type="tel" autocomplete="off"></div><button class="btn bp bbl" onclick="addDepot()">Ajouter le dépôt</button></div></div>`;
+}
+function rBilanDep(){
+  const D=mesDepots();if(!D.length)return '';
+  const st=d=>{const l=orders.filter(o=>o.livreur===socNom()&&nomCle(depotEff(o)?.nom)===nomCle(d.nom)),lv=l.filter(o=>o.statut==='Livrée ✓');return {liv:lv.length,ref:l.filter(o=>['Refusée','Annulée','À rappeler'].includes(o.statut)).length,cod:lv.reduce((a,o)=>a+o.prix*o.qte,0),frais:lv.reduce((a,o)=>a+o.frais,0)};};
+  return `<div class="card"><div class="ch">🏢 Détail par dépôt</div><div class="tw"><table><tr><th>Dépôt</th><th>Livrées</th><th>Échecs</th><th>COD collecté</th><th>Frais</th></tr>${D.map(d=>{const x=st(d);return `<tr><td><strong>${esc(d.nom)}</strong><div style="font-size:11px;color:#888">${esc(d.ville)}</div></td><td>${x.liv}</td><td>${x.ref}</td><td>${fmt(x.cod)}</td><td>${fmt(x.frais)}</td></tr>`;}).join('')}</table></div></div>`;
 }
 function rBilanCour(){
-  const l=mesCoursiers();if(!l.length)return '';
-  return `<div class="card"><div class="ch">👥 Détail par coursier</div><div class="tw"><table><tr><th>Coursier</th><th>Livrées</th><th>Échecs</th><th>COD collecté</th><th>Frais</th></tr>${l.map(c=>{const st=statsCour(c.nom);return `<tr><td><strong>${esc(c.nom)}</strong></td><td>${st.liv}</td><td>${st.ref}</td><td>${fmt(st.cod)}</td><td>${fmt(st.frais)}</td></tr>`;}).join('')}</table></div></div>`;
+  const l=mesCoursiers();if(!l.length)return rBilanDep();
+  return rBilanDep()+`<div class="card"><div class="ch">👥 Détail par coursier</div><div class="tw"><table><tr><th>Coursier</th><th>Livrées</th><th>Échecs</th><th>COD collecté</th><th>Frais</th></tr>${l.map(c=>{const st=statsCour(c.nom);return `<tr><td><strong>${esc(c.nom)}</strong></td><td>${st.liv}</td><td>${st.ref}</td><td>${fmt(st.cod)}</td><td>${fmt(st.frais)}</td></tr>`;}).join('')}</table></div></div>`;
 }
 async function addCoursier(){
   const nom=document.getElementById('newCour').value.trim();
@@ -1000,6 +1066,7 @@ const GUIDE={
 };
 GUIDE.societe.s=[...GUIDE.livreur.s.slice(0,3),
   ['👥 Mes coursiers',`L'onglet <b>👥 Coursiers</b> liste les coursiers de ta société. Ajoute-les avec leur nom ; tu peux en retirer un avec 🗑. Un bandeau te prévient s'il reste des livraisons en cours sans coursier.`],
+  ['🏢 Mes dépôts',`Dans l'onglet <b>👥 Coursiers</b>, ajoute tes dépôts (nom, ville, adresse). Sur chaque livraison, choisis le <b>dépôt de départ</b> : s'il n'y a qu'un dépôt dans la ville du client, il est pris tout seul. Tu peux rattacher un coursier à un dépôt : quand tu le choisis, son dépôt est mis automatiquement. Le message WhatsApp au coursier indique où récupérer le colis.`],
   ['👤 Attribuer une livraison',`Dans <b>Mes livraisons</b>, choisis le coursier dans la liste <b>👤 Coursier</b> de chaque commande. Tu peux changer de coursier à tout moment.`],
   ...GUIDE.livreur.s.slice(3,8),
   ['📅 Bilan',`<b>Mon bilan</b> montre les livraisons, l'argent collecté et les frais, avec le <b>détail par coursier</b>.`]];
@@ -1939,6 +2006,7 @@ function msgLivreur(o){
     `💵 *À encaisser : ${fmtDevise(o.prix*o.qte,o.dev)}*`];
   if(o.dateLiv)L.push(`📅 Livraison : *${fdate(o.dateLiv)}${o.heureLiv?' à '+o.heureLiv:''}*`);
   if(o.coursier)L.push(`👤 Coursier : ${o.coursier}`);
+  {const d=depotEff(o);if(d)L.push(`🏢 Départ du dépôt : *${d.nom}*${d.adresse?' — '+d.adresse:''}`);}
   if(o.noteLiv)L.push(`📝 Note : ${o.noteLiv}`);
   const bl=blocLiens(o);
   L.push(`━━━━━━━━━━━━`,bl?`Merci de confirmer la réception 🙏`+bl:`Merci de confirmer la réception 🙏 Après la livraison, indique-moi : livrée, refusée ou à rappeler.`);
@@ -1950,12 +2018,16 @@ function blocLiens(o){
   if(!lienRes(o))return '';
   return `\n\n👉 *Après la livraison, touche un lien pour donner le résultat :*\n✅ Livrée : ${lienRes(o,'l')}\n❌ Refusée : ${lienRes(o,'r')}\n📅 Reportée : ${lienRes(o,'p')}`;
 }
+// Colonne AI « statut|par qui|heure|lien ou app »
+function lireRes(t){const a=String(t||'').replace(/^'/,'').split('|');return a[0]?{statut:a[0],par:a[1]||'',quand:a[2]||'',via:a[3]||''}:null;}
+function quandTxt(iso,pays){const d=new Date(iso);if(isNaN(d))return '';try{return d.toLocaleString('fr-FR',{timeZone:tzPays(pays),day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(' ',' à ');}catch(e){return d.toLocaleString('fr-FR');}}
 // Société de livraison → son coursier
 function msgCoursier(o){
   const L=[`🛵 *LIVRAISON À FAIRE — ${o.livreur||'Bencor Shop'}*`,`Bonjour ${o.coursier} 👋`,`Commande : *${o.id}*`,`━━━━━━━━━━━━`,
     `👤 Client : *${o.client}*`,`📞 Tél : ${o.tel}`,`📍 Adresse : ${adresseCmd(o)}`,`📦 Produit : ${o.produit} ×${o.qte}`,
     `💵 *À encaisser : ${fmtDevise(o.prix*o.qte,o.dev)}*`];
   if(o.dateLiv)L.push(`📅 Livraison : *${fdate(o.dateLiv)}${o.heureLiv?' à '+o.heureLiv:''}*`);
+  {const d=depotEff(o);if(d)L.push(`🏢 *Récupère le colis au dépôt ${d.nom}*${d.adresse?'\n    📍 '+d.adresse:''}${d.tel?'\n    📞 '+d.tel:''}`);}
   if(o.noteLiv)L.push(`📝 Note : ${o.noteLiv}`);
   const bl=blocLiens(o);
   L.push(`━━━━━━━━━━━━`,bl?`Merci 🙏`+bl:`Après la livraison, dis-moi : livrée, refusée ou reportée. Merci 🙏`);
@@ -2297,7 +2369,7 @@ async function openHisto(id){
     <div style="text-align:center;margin:4px 0 12px">${badge(o.statut)}</div>
     <div style="font-size:12px;color:#888;line-height:1.7;margin-bottom:12px;background:var(--bg3);border-radius:var(--rs);padding:10px 12px">
       📞 Closeuse : <strong style="color:var(--t)">${esc(o.closeur)||'—'}</strong><br>
-      🚚 Livreur : <strong style="color:var(--t)">${esc(o.livreur)||'—'}</strong>${o.coursier?' · 👤 '+esc(o.coursier):''}<br>
+      🚚 Livreur : <strong style="color:var(--t)">${esc(o.livreur)||'—'}</strong>${o.coursier?' · 👤 '+esc(o.coursier):''}<br>${(d=>d?'🏢 Dépôt : <strong style="color:var(--t)">'+esc(depotTxt(d))+'</strong><br>':'')(depotEff(o))}${(x=>x?'🧾 Résultat « '+esc(x.statut)+' » donné par <strong style="color:var(--t)">'+esc(x.par)+'</strong> le '+esc(quandTxt(x.quand,o.pays))+(x.via==='lien'?' (lien WhatsApp)':'')+'<br>':'')(lireRes(o.res))}
       📆 Livraison prévue : <strong style="color:var(--t)">${o.dateLiv?esc(fdate(o.dateLiv))+(o.heureLiv?' à '+esc(o.heureLiv):''):'—'}</strong>${chezToi(o)}
     </div>
     ${UROLE==='admin'&&!ST_FIN.includes(o.statut)?`<button class="btn bp" style="width:100%;margin-bottom:12px" onclick="openModLiv('${esc(o.id)}')">✏️ Modifier la livraison</button>`:''}
@@ -2513,13 +2585,14 @@ async function confirmerFermeture(id){
 const W={};
 function montantLoc(v,dev){const c=DEV[dev]||{s:dev||''};const n=Math.round(v).toLocaleString('fr-FR').replace(/[  ]/g,' ');return c.suf?n+' '+c.s:c.s+n;}
 async function pageLien(rp,a){
-  const i=String(rp).lastIndexOf('.');W.c=i>0?rp.slice(0,i):'';W.t=i>0?rp.slice(i+1):'';W.choix={l:'l',r:'r',p:'p'}[a]||'';W.fini=null;W.envoi=false;
+  const i=String(rp).lastIndexOf('.');W.c=i>0?rp.slice(0,i):'';W.t=i>0?rp.slice(i+1):'';W.choix={l:'l',r:'r',p:'p'}[a]||'';W.fini=null;W.mode='';W.envoi=false;
   document.querySelector('.app').style.display='none';
   const L=document.createElement('div');L.id='lienp';L.style.cssText='max-width:520px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 40px';document.body.appendChild(L);
   L.innerHTML=lienTete()+'<div class="empty">⏳ Chargement de la livraison…</div>';
-  let j;try{j=await (await fetch(SCRIPT_URL+'?'+new URLSearchParams({action:'LIEN_VOIR',cmd:W.c,jt:W.t}))).json();}catch(e){j={ok:false,msg:'Connexion impossible. Vérifie ton internet puis rouvre le lien.'};}
-  if(!j.ok){L.innerHTML=lienTete()+`<div class="card"><div class="cb" style="text-align:center;padding:26px 16px"><div style="font-size:40px">⚠️</div><div style="font-weight:800;margin-top:8px">${esc(j.msg||'Lien invalide')}</div></div></div>`;return;}
-  W.cmd=j.cmd;W.frais=j.fraisDefaut!==''&&j.fraisDefaut!=null&&!isNaN(Number(j.fraisDefaut))?String(Number(j.fraisDefaut)):'';W.dev=devPays(j.cmd.pays);W.offres=lireOffres(j.offres||'');W.q=parseInt(j.cmd.qte)||1;lienRender();
+  let j=null;try{if(window.__lienP)j=await window.__lienP;}catch(e){j=null;}
+  if(!j){try{j=await (await fetch(SCRIPT_URL+'?'+new URLSearchParams({action:'LIEN_VOIR',cmd:W.c,jt:W.t}))).json();}catch(e){j={ok:false,msg:'Connexion impossible. Vérifie ton internet puis rouvre le lien.'};}}
+  if(!j.ok){finSplash();L.innerHTML=lienTete()+`<div class="card"><div class="cb" style="text-align:center;padding:26px 16px"><div style="font-size:40px">⚠️</div><div style="font-weight:800;margin-top:8px">${esc(j.msg||'Lien invalide')}</div></div></div>`;return;}
+  W.cmd=j.cmd;W.droits=j.droits||{};W.mode='';W.frais=j.fraisDefaut!==''&&j.fraisDefaut!=null&&!isNaN(Number(j.fraisDefaut))?String(Number(j.fraisDefaut)):'';W.dev=devPays(j.cmd.pays);W.offres=lireOffres(j.offres||'');W.q=parseInt(j.cmd.qte)||1;lienRender();finSplash();
 }
 function lienTete(){return `<div style="display:flex;align-items:center;justify-content:center;padding:6px 0 16px"><img src="logo-blanc.png" alt="Bencor Shop" style="height:38px"></div>`;}
 function lienRender(){
@@ -2529,10 +2602,24 @@ function lienRender(){
     <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="font-size:11px;color:#777;font-weight:700">${esc(o.id)}</div>${badge(o.statut)}</div>
     <div style="font-size:18px;font-weight:900;margin:6px 0 4px">👤 ${esc(o.client)}</div>
     ${o.tel?`<a href="tel:${esc(o.tel)}" style="color:var(--ac);font-weight:700;text-decoration:none;font-size:15px">📞 ${esc(o.tel)}</a>`:''}
-    <div style="font-size:13px;color:#aaa;margin-top:8px;line-height:1.6">📦 ${esc(o.produit)} ×${q}<br>📍 ${esc([o.quartier,o.ville].filter(Boolean).join(', '))}${o.dateLiv?`<br>📅 Prévue le ${esc(fdate(o.dateLiv))}${o.heureLiv?' à '+esc(o.heureLiv):''}`:''}${o.coursier?`<br>🛵 ${esc(o.coursier)}`:''}</div>
-    <div style="margin-top:10px;font-size:15px">💵 À encaisser : <b>${montantLoc(pu*q,W.dev)}</b></div></div></div>`;
+    <div style="font-size:13px;color:#aaa;margin-top:8px;line-height:1.6">📦 ${esc(o.produit)} ×${q}<br>📍 ${esc([o.quartier,o.ville].filter(Boolean).join(', '))}${o.dateLiv?`<br>📅 Prévue le ${esc(fdate(o.dateLiv))}${o.heureLiv?' à '+esc(o.heureLiv):''}`:''}${o.coursier?`<br>🛵 ${esc(o.coursier)}`:''}${o.depot?`<br>🏢 Dépôt : <b style="color:var(--t)">${esc(o.depot.nom)}</b>${o.depot.adresse?' — '+esc(o.depot.adresse):''}${o.depot.tel?` · <a href="tel:${esc(o.depot.tel)}" style="color:var(--ac);text-decoration:none">📞 ${esc(o.depot.tel)}</a>`:''}`:''}</div>
+    <div style="margin-top:10px;font-size:15px">💵 ${o.statut==='Livrée ✓'?'Encaissé':'À encaisser'} : <b>${montantLoc(pu*q,W.dev)}</b></div></div></div>`;
   if(W.fini){L.innerHTML=lienValide();return;}
-  if(!ST_CHEZ.includes(o.statut)){L.innerHTML=lienTete()+carte+`<div class="aok">✓ Cette livraison est déjà réglée : <b>${esc(o.statut)}</b>. Rien d'autre à faire.</div>`;return;}
+  const D=W.droits||{},R=o.resultat;
+  const parQui=R&&R.statut===o.statut?`<div style="font-size:12.5px;color:#aaa;margin-top:6px;line-height:1.6">${R.par?'Par <b style="color:var(--t)">'+esc(R.par)+'</b>':''}${R.quand?' · le '+esc(quandTxt(R.quand,o.pays)):''}</div>`:'';
+  if(!ST_CHEZ.includes(o.statut)&&W.mode!=='corr'&&W.mode!=='rev'){
+    let h;
+    if(o.statut==='Livrée ✓'){
+      h=`<div class="card" style="border-color:rgba(46,204,113,.45)"><div class="cb"><div style="font-size:17px;font-weight:900">✅ Commande livrée</div>${parQui}
+        <div style="font-size:13px;color:#aaa;margin-top:6px;line-height:1.7">${o.depot?'🏢 Partie du dépôt <b style="color:var(--t)">'+esc(o.depot.nom)+'</b><br>':''}📦 ${q} pièce${q>1?'s':''}${Number(o.frais)?' · frais '+montantLoc(Number(o.frais),W.dev):''}</div></div></div>`;
+      if(D.corriger)h+=`<button class="btn bbl" style="padding:14px;margin-top:10px" onclick="W.mode='corr';W.choix='l';W.q=${q};W.frais='${Number(String(o.frais||'0').replace(/[^0-9.,]/g,'').replace(',','.'))||0}';lienRender()">✏️ Corriger les pièces ou les frais <span style="font-weight:400;font-size:11px;display:block;opacity:.8">possible encore ${D.resteMin} min</span></button>`;
+    } else if(o.statut==='Refusée'||o.statut==='À rappeler'){
+      h=`<div class="card"><div class="cb"><div style="font-size:16px;font-weight:900">Résultat donné : ${o.statut==='Refusée'?'❌ Refusée':'📞 À rappeler'}</div>${o.motif?`<div style="font-size:13px;color:#ddd;margin-top:6px">« ${esc(o.motif)} »</div>`:''}${parQui}</div></div>`;
+      h+=D.revenir?`<button class="btn bp bbl" style="padding:15px;margin-top:10px" onclick="W.mode='rev';W.choix='';lienRender()">🔄 Le client a changé d'avis <span style="font-weight:400;font-size:11px;display:block;opacity:.85">possible encore ${D.resteMin} h</span></button>`
+        :`<div style="font-size:12px;color:#888;margin-top:10px;text-align:center">Le délai pour revenir sur ce résultat est passé. Si le client a changé d'avis, préviens l'admin.</div>`;
+    } else h=`<div class="aok">✓ Cette livraison est déjà réglée : <b>${esc(o.statut)}</b>. Rien d'autre à faire.</div>`;
+    L.innerHTML=lienTete()+carte+h;return;
+  }
   const btn=(k,ic,t,cl)=>`<button class="btn ${cl}" style="padding:16px 4px;font-size:14px;${W.choix===k?'outline:3px solid var(--t);outline-offset:1px':''}${W.choix&&W.choix!==k?';opacity:.45':''}" onclick="W.choix='${k}';lienRender()">${ic}<br>${t}</button>`;
   let f='';
   if(W.choix==='l')f=`<div class="card"><div class="cb"><div style="font-weight:800;margin-bottom:10px">✅ Livraison effectuée</div>
@@ -2544,7 +2631,7 @@ function lienRender(){
       <div id="lqt" style="margin-top:8px;font-size:15px">${lienTotalTxt(W.q)}</div></div>
     <div class="fr"><label>Frais de livraison (${esc((DEV[W.dev]||{}).s||W.dev)})</label><input id="lf" type="number" inputmode="decimal" value="${esc(W.frais)}"></div>
     <div class="fr"><label>Note (facultatif)</label><input id="ln" type="text" placeholder="Ex : payé en Mobile Money"></div>
-    <button class="btn bs bbl" style="padding:15px" ${W.envoi?'disabled':''} onclick="lienEnvoi('livree')">${W.envoi?'⏳ Enregistrement…':'✅ Confirmer la livraison'}</button></div></div>`;
+    <button class="btn bs bbl" style="padding:15px" ${W.envoi?'disabled':''} onclick="lienEnvoi(W.mode==='corr'?'corriger':'livree')">${W.envoi?'⏳ Enregistrement…':W.mode==='corr'?'✏️ Enregistrer la correction':'✅ Confirmer la livraison'}</button></div></div>`;
   if(W.choix==='r')f=`<div class="card"><div class="cb"><div style="font-weight:800;margin-bottom:10px">❌ Livraison non faite</div>
     <div class="fr"><label>Que s'est-il passé ? *</label><textarea id="lm" style="min-height:70px" placeholder="Ex : client ne veut plus, injoignable, absent…"></textarea></div>
     <button class="btn bd bbl" style="padding:14px;margin-bottom:8px" ${W.envoi?'disabled':''} onclick="lienEnvoi('refusee')">❌ Refus définitif <span style="font-weight:400;font-size:11px;display:block;opacity:.8">le client ne veut plus</span></button>
@@ -2556,6 +2643,11 @@ function lienRender(){
     <div class="fr"><label>Heure (facultatif)</label><input id="lh" type="time"></div>
     <div class="fr"><label>Raison</label><select id="lr">${R.map(x=>`<option>${x}</option>`).join('')}</select></div>
     <button class="btn bp bbl" style="padding:15px" ${W.envoi?'disabled':''} onclick="lienEnvoi('reportee')">${W.envoi?'⏳ Enregistrement…':'📅 Confirmer le report'}</button></div></div>`;}
+  const retour=`<button class="btn bbl" style="padding:11px;margin-top:10px" onclick="W.mode='';W.choix='';W.err='';lienRender()">← Annuler</button>`;
+  const erreur=W.err?`<div class="aok" style="background:var(--re2);color:#FF8FAA;border-color:rgba(255,77,109,.3);margin-top:10px">⚠️ ${esc(W.err)}</div>`:'';
+  if(W.mode==='corr'){L.innerHTML=lienTete()+carte+`<div style="font-weight:800;margin:0 2px 8px">✏️ Corriger la livraison</div>`+f+erreur+retour;return;}
+  if(W.mode==='rev'){L.innerHTML=lienTete()+carte+`<div style="font-weight:800;margin:0 2px 4px">🔄 Le client a changé d'avis</div><div style="font-size:12px;color:#888;margin:0 2px 10px">Avant : ${esc(o.statut)}${o.motif?' — « '+esc(o.motif)+' »':''}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">${btn('l','✅','Finalement livrée','bs')}${btn('p','📅','Nouvelle date','bo')}</div>${f}`+erreur+retour;return;}
   L.innerHTML=lienTete()+carte+`<div style="font-weight:800;margin:0 2px 8px">Quel est le résultat ?</div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">${btn('l','✅','Livrée','bs')}${btn('r','❌','Refusée','bd')}${btn('p','📅','Reportée','bo')}</div>${f}
     ${W.err?`<div class="aok" style="background:var(--re2);color:#FF8FAA;border-color:rgba(255,77,109,.3);margin-top:10px">⚠️ ${esc(W.err)}</div>`:''}`;
@@ -2567,8 +2659,8 @@ function lienQ(d){const e=document.getElementById('lq');if(!e)return;let n=parse
 async function lienEnvoi(r){
   if(W.fini)return;const v=id=>(document.getElementById(id)?.value||'').trim();
   const p={action:'LIEN_ACTION',cmd:W.c,jt:W.t,r};   // jamais « c » ni « sid » : noms réservés par Google Apps Scriptlet fin;
-  if(r==='livree'){const f=v('lf').replace(',','.');if(f===''||isNaN(Number(f))||Number(f)<0){W.err='Indique les frais de livraison (0 si aucun).';lienRender();return;}
-    Object.assign(p,{qteLivree:v('lq'),frais:f,motif:v('ln')});fin={ic:'✅',txt:'Livrée · '+v('lq')+' pièce(s)'};}
+  if(r==='livree'||r==='corriger'){const f=v('lf').replace(',','.');if(f===''||isNaN(Number(f))||Number(f)<0){W.err='Indique les frais de livraison (0 si aucun).';lienRender();return;}
+    Object.assign(p,{qteLivree:v('lq'),frais:f,motif:v('ln')});fin={ic:r==='corriger'?'✏️':'✅',txt:(r==='corriger'?'Correction : ':'Livrée · ')+v('lq')+' pièce(s)'};}
   if(r==='refusee'||r==='rappeler'){const m=v('lm');if(!m){W.err='Écris ce qui s\'est passé.';lienRender();return;}p.motif=m;fin={ic:r==='refusee'?'❌':'📞',txt:(r==='refusee'?'Refus définitif':'À rappeler')+' · '+m};}
   if(r==='reportee'){const d=v('ld');if(!d){W.err='Choisis la nouvelle date.';lienRender();return;}Object.assign(p,{dateLiv:d,heureLiv:v('lh'),raison:v('lr')});fin={ic:'📅',txt:'Reportée au '+fdate(d)+(v('lh')?' à '+v('lh'):'')};}
   // B : « Validé » tout de suite, l'envoi au Sheet se fait derrière
@@ -2582,7 +2674,7 @@ async function lienExpedier(){
     try{j=await (await fetch(SCRIPT_URL+'?'+new URLSearchParams(p),{keepalive:true})).json();}catch(e){j=null;}
     if(j)break;                         // réponse reçue : on n'insiste pas (même si refusée)
   }
-  const attendu={livree:'Livrée ✓',refusee:'Refusée',rappeler:'À rappeler'}[p.r];
+  const attendu={livree:'Livrée ✓',corriger:'Livrée ✓',refusee:'Refusée',rappeler:'À rappeler'}[p.r];
   if(j&&(j.ok||(j.deja&&attendu&&j.statut===attendu))){W.etat='ok';}
   else if(j&&j.deja){W.etat='deja';W.cmd.statut=j.statut;}
   else{W.etat='ko';W.msgKo=j&&j.msg?j.msg:'Pas de connexion internet.';}
@@ -2613,17 +2705,17 @@ function lienValide(){
 }
 
 // ═══════════ ÉCRAN D'OUVERTURE ANIMÉ ═══════════
-const SPL_T0=Date.now(),SPL_MIN=(()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches?400:1900}catch(e){return 1900}})();
+const SPL_T0=Date.now(),SPL_MIN=(()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches?400:(window.__lienPage?1200:1900)}catch(e){return 1900}})();
 let _splFini=false;
 function finSplash(vite){
   if(_splFini)return;const el=document.getElementById('splash');if(!el){_splFini=true;return;}
   const reste=vite?0:Math.max(0,SPL_MIN-(Date.now()-SPL_T0));
   setTimeout(()=>{if(_splFini)return;_splFini=true;el.classList.add('fin');setTimeout(()=>el.remove(),500);},reste);
 }
-setTimeout(()=>finSplash(true),9000);   // sécurité : jamais bloqué derrière l'animation
+setTimeout(()=>finSplash(true),window.__lienPage?40000:9000);   // sécurité : jamais bloqué derrière l'animation
 async function init(){
   const _q=new URLSearchParams(location.search);
-  if(_q.get('r')){finSplash(true);pageLien(_q.get('r'),_q.get('a'));return;}
+  if(_q.get('r')){pageLien(_q.get('r'),_q.get('a'));return;}
   document.getElementById('clbl').textContent=CC;
   const kp=new URLSearchParams(location.search).get('k');
   if(kp){setCode(kp.trim());if(STOCKAGE_OK){try{history.replaceState(null,'',location.pathname);}catch(e){}}}
